@@ -1,0 +1,34 @@
+{
+  "migration": {
+    "UIEB": {
+      "checkpoint_sha256": "2c89623178a2b7958ed155c6dbee269ee53d87e5ac958f5ea384ebc82320aac1",
+      "P1_max_error": 0.0,
+      "P2_max_error": 0.0
+    },
+    "LSUI": {
+      "checkpoint_sha256": "a5ce2c24d68c623c4e0708655b914f84f5f21953b7a7b45a1d8367323ad5fbea",
+      "P1_max_error": 0.0,
+      "P2_max_error": 0.0
+    },
+    "EUVP-d": {
+      "checkpoint_sha256": "729fbc173d4f9bf0697ff35a429b81647dce4598c5d10020b33d4e8e9ef0ca4a",
+      "P1_max_error": 0.0,
+      "P2_max_error": 0.0
+    }
+  },
+  "new_head_gradients": {
+    "gain": 0.9130577445030212,
+    "pixel_residual": 0.0758420079946518
+  },
+  "reparam": {
+    "max_error": 3.5762786865234375e-07,
+    "train_parameters": 119441,
+    "deploy_parameters": 118545
+  },
+  "ssim": {
+    "torch": 0.000754504231736064,
+    "skimage": 0.0007542872335761786,
+    "absolute_error": 2.169981598854065e-07
+  }
+}
+

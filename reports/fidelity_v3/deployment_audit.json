@@ -1,0 +1,105 @@
+[
+  {
+    "dataset": "UIEB",
+    "variant": "P0",
+    "selected_step": 0,
+    "max_error": 0.0,
+    "checkpoint_sha256": "ed8ef98bfdfa3400c75d1196767e925df5050779c315c37b4a92215f3be41c0a"
+  },
+  {
+    "dataset": "UIEB",
+    "variant": "P1",
+    "selected_step": 0,
+    "max_error": 0.0,
+    "checkpoint_sha256": "092b94919a9d5baa5b469c944464f62769e963270a95a2eb03f60ecc32e59a78"
+  },
+  {
+    "dataset": "UIEB",
+    "variant": "P2",
+    "selected_step": 0,
+    "max_error": 0.0,
+    "checkpoint_sha256": "918252c73c75821fa74a422c5e151e5d059c01528bed7157cc18edfd5dbae997"
+  },
+  {
+    "dataset": "UIEB",
+    "variant": "P3",
+    "selected_step": 0,
+    "max_error": 2.384185791015625e-07,
+    "checkpoint_sha256": "f527e74c556288c51c66553fed467bf3b2d02dadcdae3cd4e52bdd59b0b97a33"
+  },
+  {
+    "dataset": "UIEB",
+    "variant": "P3_last_fold",
+    "selected_step": 8000,
+    "max_error": 4.76837158203125e-07
+  },
+  {
+    "dataset": "LSUI",
+    "variant": "P0",
+    "selected_step": 0,
+    "max_error": 0.0,
+    "checkpoint_sha256": "c5396196094826ace9e8130a04718434c0edc5072b3330abfbc49131ead5fdef"
+  },
+  {
+    "dataset": "LSUI",
+    "variant": "P1",
+    "selected_step": 0,
+    "max_error": 0.0,
+    "checkpoint_sha256": "3d809aa9d0c0b32a0f37c4f7a3e5b00b5d050e689de1e9cd8fa88797549a742d"
+  },
+  {
+    "dataset": "LSUI",
+    "variant": "P2",
+    "selected_step": 7500,
+    "max_error": 0.0,
+    "checkpoint_sha256": "e0ee4a1992aecf512b80bc5a180f2823b87c96f1a83fca7118d85adbbfdc479f"
+  },
+  {
+    "dataset": "LSUI",
+    "variant": "P3",
+    "selected_step": 8000,
+    "max_error": 2.384185791015625e-07,
+    "checkpoint_sha256": "3c03d1301262f50eb766347453b7bb8b878790d4dd935c9aa1a4a53fd7df40cc"
+  },
+  {
+    "dataset": "LSUI",
+    "variant": "P3_last_fold",
+    "selected_step": 8000,
+    "max_error": 2.384185791015625e-07
+  },
+  {
+    "dataset": "EUVP-d",
+    "variant": "P0",
+    "selected_step": 4500,
+    "max_error": 0.0,
+    "checkpoint_sha256": "208c383c3efe5e3f197eade0dfd1d004bec8b42207a83986009e77170eb2e90e"
+  },
+  {
+    "dataset": "EUVP-d",
+    "variant": "P1",
+    "selected_step": 4500,
+    "max_error": 0.0,
+    "checkpoint_sha256": "933a417056952caf01f9c1e6e2b6272f30e4cf922adf0d06c284b5bb35543577"
+  },
+  {
+    "dataset": "EUVP-d",
+    "variant": "P2",
+    "selected_step": 4500,
+    "max_error": 0.0,
+    "checkpoint_sha256": "31ece30f27ddea28a45a83d9860efb9625a51ae7039a20ce547dce57f3adbb9e"
+  },
+  {
+    "dataset": "EUVP-d",
+    "variant": "P3",
+    "selected_step": 4500,
+    "max_error": 2.980232238769531e-07,
+    "checkpoint_sha256": "08613e68977158d146dbc12b9feb665fc5e776e2c8974406d5e786ab395e9dfc"
+  },
+  {
+    "dataset": "EUVP-d",
+    "variant": "P3_last_fold",
+    "selected_step": 8000,
+    "max_error": 3.2782554626464844e-07
+  }
+]
+

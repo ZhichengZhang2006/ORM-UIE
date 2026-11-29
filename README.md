@@ -1,18 +1,27 @@
-# ORM-UIE v2.0
+# ORM-UIE
 
-本版本是 2026 年 11 月完成的本机实验基线。代码主体位于仓库根目录的 `original_model.py`、`orm_model.py`、`train_local.py`、`evaluate_local.py`，完整方案见 `docs/ORM-UIE_V2_实验方案与关键模块代码.md`。本机原始检查点和数据缓存不上传到公开仓库。
+水下图像增强实验项目。当前版本为 **v3.0.0**，研究保真优先的轻量化 Multiband 修改。历史 **v2.0.0** 保留光学校正、统计恢复与下游检测实验。
 
-## 研究改动
+| 版本 | 代码与说明 | 主要结果 |
+|---|---|---|
+| v2.0.0 | [版本 README](versions/v2.0/README.md) · [冻结分支](https://github.com/ZhichengZhang2006/ORM-UIE/tree/v2.0.0) | A1 五库同预算 PSNR 未取得稳定优势；DUO 检测重训后接近原图基线。 |
+| v3.0.0 | [版本 README](versions/v3.0/README.md) · [实验报告](reports/fidelity_v3/REPORT.md) | P4 精简损失在 UIEB/LSUI 三种子测试平均 +0.074/+0.035 dB，UFO/EUVP-s 无变化，EUVP-d +0.001 dB；未达到 +0.3 dB 目标。 |
 
-- A1 在原 Multiband 上增加 RGB 增益与偏置，并在校正后的图像上提取池化频带。
-- A3/A4 探索结构化 Wiener 型恢复与 Haar 子带。
-- A5/A6 探索双轴合成退化、统计监督和自适应损失。
+## v3.0 的研究改动
 
-## 已取得的结果
+`fidelity_model.py` 在原 `original_model.py` 上提供子像素残差、显式 RGB 增益及可折叠的训练期深度卷积分支。`fidelity_objective.py` 提供保真优先损失。开发集验证选择保留了原 P0 结构，因此最终 P4 的质量变化来自损失配方。开发运行中自适应 SSIM 权重始终达到上限 1，**不能据此宣称自适应控制有效**。
 
-五个有参考数据集各自训练和测试。A0/A1 三种子同预算比较中，A1 相对 A0 的 PSNR 差值分别为 UIEB −0.0430、LSUI −0.0804、UFO −0.0021、EUVP-s −0.0087、EUVP-d +0.0764 dB。A1 未形成跨数据集的稳定 PSNR 优势。UIEB 首轮 64 轮对照中，统计监督 A5 的验证 PSNR 为 23.6596 dB，低于无统计标签合成对照的 24.0265 dB。
+## 复现入口
 
-DUO 上冻结原图 YOLOv8n 检测器，原图和 A1 图像的 mAP50:95 分别为 62.65% 和 52.90%。分别重训的 A1 检测器为 62.61%。YOLOv8s 冻结迁移中，原图与 A1 分别为 67.62% 和 58.77%。这些结果支持重训后检测精度接近原图，未支持直接增强可改善冻结检测器。
+本机使用 `D:/Anaconda/envs/mmcv/python.exe`，数据位于 `D:/DataSet/UnderWaterDataset`。先按 [固定实验协议](versions/v3.0/PROTOCOL.md) 准备 v2.0 的已审计数据清单、缓存和 A0 检查点，再从项目根目录运行。
 
-详细协议、逐种子统计、无参考评价和局限见 [`reports/compiled_2026-11-28/ORM-UIE_V2_实验报告_2026-11-28.md`](reports/compiled_2026-11-28/ORM-UIE_V2_实验报告_2026-11-28.md)。以上数字只适用于报告中的 256×256 数据划分与指标实现。模型训练记录、检查点与原始数据保留在本机项目目录。
+```powershell
+& 'D:/Anaconda/envs/mmcv/python.exe' tools/check_fidelity_v3.py
+powershell -ExecutionPolicy Bypass -File .\Run-Fidelity-V3.ps1
+powershell -ExecutionPolicy Bypass -File .\Finalize-Fidelity-V3.ps1
+& 'D:/Anaconda/envs/mmcv/python.exe' tools/verify_fidelity_v3.py
+& 'D:/Anaconda/envs/mmcv/python.exe' tools/report_fidelity_v3.py
+```
+
+训练从同数据集、同种子的 A0 权重配对继续 8,000 步，验证 PSNR 选模型，独立测试使用固定清单。暂停后可从每 500 步保存的完整训练状态继续。公开仓库包含源码、协议、汇总结果和逐图配对差值；数据、缓存、检查点、增强图像和检测权重留在本机。完整文件边界见 [版本说明](VERSIONING.md)。
 

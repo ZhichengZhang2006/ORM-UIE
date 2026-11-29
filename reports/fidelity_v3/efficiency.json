@@ -1,0 +1,110 @@
+{
+  "environment": {
+    "python": "3.9.25 (main, Nov  3 2025, 22:44:01) [MSC v.1929 64 bit (AMD64)]",
+    "torch": "2.7.0+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU",
+    "bf16": true
+  },
+  "protocol": "CUDA events, FP32, batch 1, 20 warmups, 100 alternating trials, excludes disk and host transfer",
+  "checkpoint_sha256": {
+    "P0": "ed8ef98bfdfa3400c75d1196767e925df5050779c315c37b4a92215f3be41c0a",
+    "P1": "092b94919a9d5baa5b469c944464f62769e963270a95a2eb03f60ecc32e59a78",
+    "P2": "918252c73c75821fa74a422c5e151e5d059c01528bed7157cc18edfd5dbae997",
+    "P3": "f527e74c556288c51c66553fed467bf3b2d02dadcdae3cd4e52bdd59b0b97a33",
+    "P4": "cdb461b9233ee7cdbd0683bdb8913f9a8504498f0d5e2c0837f0fef042659b9d"
+  },
+  "rows": [
+    {
+      "variant": "P0",
+      "side": 256,
+      "parameters": 115230,
+      "median_ms": 3.658479928970337,
+      "p95_ms": 3.986207962036133,
+      "min_ms": 3.286815881729126,
+      "max_ms": 4.28220796585083
+    },
+    {
+      "variant": "P1",
+      "side": 256,
+      "parameters": 118350,
+      "median_ms": 3.7049440145492554,
+      "p95_ms": 4.062464237213135,
+      "min_ms": 3.3108479976654053,
+      "max_ms": 7.25545597076416
+    },
+    {
+      "variant": "P2",
+      "side": 256,
+      "parameters": 118545,
+      "median_ms": 3.8831839561462402,
+      "p95_ms": 4.235936164855957,
+      "min_ms": 3.515360116958618,
+      "max_ms": 5.0122880935668945
+    },
+    {
+      "variant": "P3",
+      "side": 256,
+      "parameters": 118545,
+      "median_ms": 3.901152014732361,
+      "p95_ms": 4.16377592086792,
+      "min_ms": 3.505280017852783,
+      "max_ms": 5.707359790802002
+    },
+    {
+      "variant": "P4",
+      "side": 256,
+      "parameters": 115230,
+      "median_ms": 3.658944010734558,
+      "p95_ms": 4.0695037841796875,
+      "min_ms": 3.301055908203125,
+      "max_ms": 4.5037760734558105
+    },
+    {
+      "variant": "P0",
+      "side": 512,
+      "parameters": 115230,
+      "median_ms": 3.4465599060058594,
+      "p95_ms": 3.787775993347168,
+      "min_ms": 3.079296112060547,
+      "max_ms": 4.242303848266602
+    },
+    {
+      "variant": "P1",
+      "side": 512,
+      "parameters": 118350,
+      "median_ms": 3.509023904800415,
+      "p95_ms": 3.862272024154663,
+      "min_ms": 3.1122241020202637,
+      "max_ms": 4.41868782043457
+    },
+    {
+      "variant": "P2",
+      "side": 512,
+      "parameters": 118545,
+      "median_ms": 3.6773760318756104,
+      "p95_ms": 4.037343978881836,
+      "min_ms": 3.31062388420105,
+      "max_ms": 4.365151882171631
+    },
+    {
+      "variant": "P3",
+      "side": 512,
+      "parameters": 118545,
+      "median_ms": 3.6794079542160034,
+      "p95_ms": 3.9562880992889404,
+      "min_ms": 3.31443190574646,
+      "max_ms": 4.412576198577881
+    },
+    {
+      "variant": "P4",
+      "side": 512,
+      "parameters": 115230,
+      "median_ms": 3.4701759815216064,
+      "p95_ms": 3.7522239685058594,
+      "min_ms": 3.08841609954834,
+      "max_ms": 4.404575824737549
+    }
+  ]
+}
+

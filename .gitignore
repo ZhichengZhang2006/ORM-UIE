@@ -17,6 +17,8 @@ runs/
 runs_matched/
 runs_smoke/
 runs_fidelity_v3/
+tests_fidelity_v3/
+tests_fidelity_v3_native/
 tests_output/
 tests_matched/
 tests_native/

@@ -1,0 +1,93 @@
+[
+  {
+    "dataset": "UIEB",
+    "seed": 42,
+    "checkpoint_sha256": "2c89623178a2b7958ed155c6dbee269ee53d87e5ac958f5ea384ebc82320aac1",
+    "train_val_manifests_match": true
+  },
+  {
+    "dataset": "UIEB",
+    "seed": 123,
+    "checkpoint_sha256": "b3a99779d14eebcada0a95067f86c804724f11e00828b73c0bbe5cc6611d7e62",
+    "train_val_manifests_match": true
+  },
+  {
+    "dataset": "UIEB",
+    "seed": 2026,
+    "checkpoint_sha256": "30193eaa0a20c9be7cf2288c2386db92266258be0bd076f69ee3fcbcae825ecf",
+    "train_val_manifests_match": true
+  },
+  {
+    "dataset": "LSUI",
+    "seed": 42,
+    "checkpoint_sha256": "a5ce2c24d68c623c4e0708655b914f84f5f21953b7a7b45a1d8367323ad5fbea",
+    "train_val_manifests_match": true
+  },
+  {
+    "dataset": "LSUI",
+    "seed": 123,
+    "checkpoint_sha256": "9dd2a6422922c02855922ad03528e8ccc6cce375bfb39ff9b3dd777b4b128259",
+    "train_val_manifests_match": true
+  },
+  {
+    "dataset": "LSUI",
+    "seed": 2026,
+    "checkpoint_sha256": "0a01e9335f5cfd16cc3725877427221c8655590557387f5f3922e63a49943b03",
+    "train_val_manifests_match": true
+  },
+  {
+    "dataset": "UFO",
+    "seed": 42,
+    "checkpoint_sha256": "098ca526558a42fbd04c3da8bc842bf54e03644f9fe4d0c68af358a6db384315",
+    "train_val_manifests_match": true
+  },
+  {
+    "dataset": "UFO",
+    "seed": 123,
+    "checkpoint_sha256": "e5ef8d5d58cc6a7eb2a0263e4ec2343152b038832b05cf019c35ce24d2468265",
+    "train_val_manifests_match": true
+  },
+  {
+    "dataset": "UFO",
+    "seed": 2026,
+    "checkpoint_sha256": "ba7fc8b71162650d1f3a66cba03678a47feab307edc0cc78046657b8dfa5df65",
+    "train_val_manifests_match": true
+  },
+  {
+    "dataset": "EUVP-s",
+    "seed": 42,
+    "checkpoint_sha256": "21ed97e0385d202a9495039705564ec0003a091d277e64a72f23d6abb38d41c0",
+    "train_val_manifests_match": true
+  },
+  {
+    "dataset": "EUVP-s",
+    "seed": 123,
+    "checkpoint_sha256": "7cfc45f9a624786f381e0f32a0122adc70eb7a370ebe115c684369d7be6c3935",
+    "train_val_manifests_match": true
+  },
+  {
+    "dataset": "EUVP-s",
+    "seed": 2026,
+    "checkpoint_sha256": "fa20caf38cc367d8b0dec8fe4b6fee1bb7fcdf4d3631c95f596bacac02f1d281",
+    "train_val_manifests_match": true
+  },
+  {
+    "dataset": "EUVP-d",
+    "seed": 42,
+    "checkpoint_sha256": "729fbc173d4f9bf0697ff35a429b81647dce4598c5d10020b33d4e8e9ef0ca4a",
+    "train_val_manifests_match": true
+  },
+  {
+    "dataset": "EUVP-d",
+    "seed": 123,
+    "checkpoint_sha256": "38f6ca83cb6a0b0299ebbf75c9693362bb5dc6953c90360ce436abb217474aa7",
+    "train_val_manifests_match": true
+  },
+  {
+    "dataset": "EUVP-d",
+    "seed": 2026,
+    "checkpoint_sha256": "7003da42a139f9f024662c11d76edc85f79db3bdac1ea32b948e5d73cb628620",
+    "train_val_manifests_match": true
+  }
+]
+

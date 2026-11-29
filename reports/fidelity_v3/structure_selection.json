@@ -1,0 +1,15 @@
+{
+  "selected_structure": "P0",
+  "primary_sets": [
+    "UIEB",
+    "LSUI"
+  ],
+  "score_mean_delta_psnr_vs_P0": {
+    "P0": 0.0,
+    "P1": 4.955274100382212e-06,
+    "P2": 0.0006715893288458119,
+    "P3": 0.0021053000939890154
+  },
+  "rule": "maximum mean validation PSNR delta vs P0 if >=0.01 dB; otherwise P0"
+}
+

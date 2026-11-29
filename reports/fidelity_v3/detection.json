@@ -1,0 +1,147 @@
+{
+  "fixed_n_raw": {
+    "checkpoint_sha256": "4fcaf37459967168ff869c3dc8b4a3f36d19df1ca3c4c4d14f698d9809a88f6b",
+    "dataset_sha256": "992801dbee35d886ef3834158a1a0f5d32293221daa9b39db52aa45db3f98065",
+    "method": "raw",
+    "mAP50": 0.8177649606964073,
+    "mAP5095": 0.6264816549519708,
+    "per_class_AP": [
+      0.6030743356581822,
+      0.724625675027143,
+      0.45360230956499803,
+      0.7246242995575604
+    ],
+    "coco_mAP5095": 0.6196514495535406,
+    "coco_mAP50": 0.8119310441579763,
+    "coco_APsmall": 0.44796356770177836,
+    "coco_max_dets": [
+      1,
+      10,
+      100
+    ],
+    "detector_max_det": 300,
+    "count": 1111,
+    "protocol": "Original-size exported JPEG views; detector letterbox 640; conf 0.001; NMS IoU 0.7; max_det 300"
+  },
+  "transfer_s_raw": {
+    "checkpoint_sha256": "298ebff5c701e74e0241f69097be5867d88da5d1654c3627c6126e92e8094894",
+    "dataset_sha256": "992801dbee35d886ef3834158a1a0f5d32293221daa9b39db52aa45db3f98065",
+    "method": "raw",
+    "mAP50": 0.861372290111892,
+    "mAP5095": 0.6762165979295665,
+    "per_class_AP": [
+      0.6701045324200192,
+      0.7488476547900832,
+      0.5230292822305468,
+      0.7628849222776166
+    ],
+    "coco_mAP5095": 0.6669035482855253,
+    "coco_mAP50": 0.8550781039148438,
+    "coco_APsmall": 0.4530960840837686,
+    "coco_max_dets": [
+      1,
+      10,
+      100
+    ],
+    "detector_max_det": 300,
+    "count": 1111,
+    "protocol": "Original-size exported JPEG views; detector letterbox 640; conf 0.001; NMS IoU 0.7; max_det 300"
+  },
+  "fixed_n_P0": {
+    "checkpoint_sha256": "4fcaf37459967168ff869c3dc8b4a3f36d19df1ca3c4c4d14f698d9809a88f6b",
+    "dataset_sha256": "3f835fd135d39a36d5d11254917d87176692302079bfe0ab155805139f7215ae",
+    "method": "v3_P0",
+    "mAP50": 0.7239237915328652,
+    "mAP5095": 0.5128679417442422,
+    "per_class_AP": [
+      0.44994110054944025,
+      0.6319378540561267,
+      0.368360072082868,
+      0.601232740288534
+    ],
+    "coco_mAP5095": 0.5054403870671603,
+    "coco_mAP50": 0.7170890688106544,
+    "coco_APsmall": 0.4203363156327413,
+    "coco_max_dets": [
+      1,
+      10,
+      100
+    ],
+    "detector_max_det": 300,
+    "count": 1111,
+    "protocol": "Original-size exported JPEG views; detector letterbox 640; conf 0.001; NMS IoU 0.7; max_det 300"
+  },
+  "transfer_s_P0": {
+    "checkpoint_sha256": "298ebff5c701e74e0241f69097be5867d88da5d1654c3627c6126e92e8094894",
+    "dataset_sha256": "3f835fd135d39a36d5d11254917d87176692302079bfe0ab155805139f7215ae",
+    "method": "v3_P0",
+    "mAP50": 0.7862484696414829,
+    "mAP5095": 0.5811478800937195,
+    "per_class_AP": [
+      0.5573480216671103,
+      0.6550250890836699,
+      0.447872649245001,
+      0.664345760379097
+    ],
+    "coco_mAP5095": 0.5707098833706346,
+    "coco_mAP50": 0.7780732429567339,
+    "coco_APsmall": 0.4242890363169497,
+    "coco_max_dets": [
+      1,
+      10,
+      100
+    ],
+    "detector_max_det": 300,
+    "count": 1111,
+    "protocol": "Original-size exported JPEG views; detector letterbox 640; conf 0.001; NMS IoU 0.7; max_det 300"
+  },
+  "fixed_n_P4": {
+    "checkpoint_sha256": "4fcaf37459967168ff869c3dc8b4a3f36d19df1ca3c4c4d14f698d9809a88f6b",
+    "dataset_sha256": "a05885134b95a5ef55c723dee61f5dca2faad042487f95d98f118132ea1a6897",
+    "method": "v3_P4",
+    "mAP50": 0.7382650958488148,
+    "mAP5095": 0.5271201211986045,
+    "per_class_AP": [
+      0.4647001099376394,
+      0.6367646976979677,
+      0.3946308628532952,
+      0.6123848143055158
+    ],
+    "coco_mAP5095": 0.5199727386920735,
+    "coco_mAP50": 0.731597642020569,
+    "coco_APsmall": 0.421743134983442,
+    "coco_max_dets": [
+      1,
+      10,
+      100
+    ],
+    "detector_max_det": 300,
+    "count": 1111,
+    "protocol": "Original-size exported JPEG views; detector letterbox 640; conf 0.001; NMS IoU 0.7; max_det 300"
+  },
+  "transfer_s_P4": {
+    "checkpoint_sha256": "298ebff5c701e74e0241f69097be5867d88da5d1654c3627c6126e92e8094894",
+    "dataset_sha256": "a05885134b95a5ef55c723dee61f5dca2faad042487f95d98f118132ea1a6897",
+    "method": "v3_P4",
+    "mAP50": 0.795642381221703,
+    "mAP5095": 0.5918670273106912,
+    "per_class_AP": [
+      0.5712042518989489,
+      0.6602099424127716,
+      0.46567469546372847,
+      0.670379219467316
+    ],
+    "coco_mAP5095": 0.5817350708463317,
+    "coco_mAP50": 0.7884637630365999,
+    "coco_APsmall": 0.4357528733665358,
+    "coco_max_dets": [
+      1,
+      10,
+      100
+    ],
+    "detector_max_det": 300,
+    "count": 1111,
+    "protocol": "Original-size exported JPEG views; detector letterbox 640; conf 0.001; NMS IoU 0.7; max_det 300"
+  }
+}
+
