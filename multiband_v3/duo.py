@@ -60,7 +60,8 @@ def score(ground, predictions, label, names, output):
         if not item or item["aRng"] != result.params.areaRng[1]:
             continue
         count = ((item["gtMatches"][0] == 0) & ~np.asarray(item["gtIgnore"], dtype=bool)).sum()
-        misses[item["image_id"]] = misses.get(item["image_id"], 0)+int(count)
+        image_id = int(item["image_id"])
+        misses[image_id] = misses.get(image_id, 0)+int(count)
     write_json(output/f"{label}_small_errors.json",
                sorted((dict(image_id=k, unmatched_small_gt_at_iou50=v) for k,v in misses.items()),
                       key=lambda row:-row["unmatched_small_gt_at_iou50"]))
