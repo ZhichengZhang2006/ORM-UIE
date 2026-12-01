@@ -59,7 +59,7 @@ def score(ground, predictions, label, names, output):
     for item in result.evalImgs:
         if not item or item["aRng"] != result.params.areaRng[1]:
             continue
-        count = ((item["gtMatches"][0] == 0) & ~item["gtIgnore"]).sum()
+        count = ((item["gtMatches"][0] == 0) & ~np.asarray(item["gtIgnore"], dtype=bool)).sum()
         misses[item["image_id"]] = misses.get(item["image_id"], 0)+int(count)
     write_json(output/f"{label}_small_errors.json",
                sorted((dict(image_id=k, unmatched_small_gt_at_iou50=v) for k,v in misses.items()),
@@ -111,11 +111,14 @@ def evaluate(args):
         paths = sorted(directory.glob("*.jpg"))
         if len(paths)!=len(rows):
             raise ValueError(f"Unexpected cached exports in {directory}")
-        for item in detector.predict(source=[str(path) for path in paths], batch=8, stream=True,
-                                     conf=0.001, iou=0.7, max_det=300, imgsz=640, device=0, verbose=False):
-            for x0,y0,x1,y1,confidence,category in item.boxes.data.detach().cpu().tolist():
-                predictions.append(dict(image_id=int(Path(item.path).stem),category_id=inverse[int(category)],
-                                        bbox=[x0,y0,x1-x0,y1-y0],score=confidence))
+        for start in range(0, len(paths), 8):
+            batch_paths = [str(path) for path in paths[start:start+8]]
+            outputs = detector.predict(source=batch_paths, batch=8, stream=True, rect=False,
+                                       conf=0.001, iou=0.7, max_det=300, imgsz=640, device=0, verbose=False)
+            for item in outputs:
+                for x0,y0,x1,y1,confidence,category in item.boxes.data.detach().cpu().tolist():
+                    predictions.append(dict(image_id=int(Path(item.path).stem),category_id=inverse[int(category)],
+                                            bbox=[x0,y0,x1-x0,y1-y0],score=confidence))
         result.append(score(ground,predictions,method,names,args.out))
         print("DUO", result[-1],flush=True)
     base = result[0]
