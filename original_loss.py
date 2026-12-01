@@ -30,4 +30,3 @@ def training_loss(prediction, target, raw):
         violation = (reference - pred_edge * target_edge.sign()).clamp_min(0)
         edge_losses.append((violation * trusted).sum() / trusted.sum().clamp_min(1))
     return base + 2 * sum(edge_losses)
-

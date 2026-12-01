@@ -255,4 +255,3 @@ def build_model(variant, **kw):
                'A2':('haar','free'), 'A3':('pool','stat'), 'A4':('haar','stat')}
     kind,op = configs[variant]
     return ORMUIE(kind=kind,operator=op,raw_bands=(variant=='A1_raw'),**kw)
-

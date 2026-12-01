@@ -81,4 +81,3 @@ class MultibandEnhancer(_PhaseBackbone):
             detail = detail + (matrix * band[:, None]).sum(dim=2)
             fine = blur
         return color, detail
-

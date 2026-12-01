@@ -50,4 +50,3 @@ def uiqm(pred):
     ratio = (high-low)/np.maximum(high+low, 1e-12)
     contrast = -np.mean(ratio*np.log(np.maximum(ratio, 1e-12)))
     return float(0.0282*color + 0.2953*sharp + 3.5753*contrast)
-
