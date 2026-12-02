@@ -17,7 +17,7 @@ from .io import cache_pairs, read_json, save_checkpoint, sha, write_csv, write_j
 from .model import Enhancer, equivariance, shift
 
 
-ARMS = ("R0", "R1", "R2", "R3")
+ARMS = ("R0", "R1", "R2", "R3", "R4")
 SHIFTS = tuple((dy, dx) for amount in (-3, -2, -1, 1, 2, 3)
                for dy, dx in ((amount, 0), (0, amount)))
 
@@ -127,7 +127,7 @@ def main():
     if not args.smoke_steps and (len(args.commit) != 40 or not all(ch in "0123456789abcdef" for ch in args.commit)):
         raise ValueError("Formal runs require a published commit")
     args.out.mkdir(parents=True, exist_ok=True)
-    arch = "stationary" if args.arm in ("R1", "R3") else "pool"
+    arch = {"R1":"stationary", "R3":"stationary", "R4":"pool-capacity-control"}.get(args.arm, "pool")
     data = {split: cache_pairs(args.manifests, args.data, args.out.parent/"cache", args.dataset, split)
             for split in ("train","val")}
     steps = args.smoke_steps or 64 * math.ceil(len(data["train"])/8)
@@ -174,7 +174,7 @@ def main():
                        cudnn_benchmark=torch.backends.cudnn.benchmark,
                        torch_threads=torch.get_num_threads(), amp="bf16/FP32 loss", scaler=None)
     write_json(args.out/"environment.txt", environment)
-    model = Enhancer(stationary=arch=="stationary").to(device)
+    model = Enhancer(stationary=arch=="stationary", capacity_control=args.arm=="R4").to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=cfg["lr"], weight_decay=cfg["weight_decay"])
     views = Views(data["train"], args.seed)
     validation = data["val"]

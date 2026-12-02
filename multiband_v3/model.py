@@ -4,7 +4,7 @@ import math
 import torch
 from torch.nn import functional as F
 
-from original_model import MAX_GAIN, STRIDES, TILE, MultibandEnhancer, resize
+from original_model import MAX_GAIN, STRIDES, TILE, WIDTH, ConvBlock, MultibandEnhancer, resize
 from orm_model import pad_grid
 
 
@@ -32,9 +32,14 @@ def pooled_bands(image):
 
 
 class Enhancer(MultibandEnhancer):
-    def __init__(self, stationary=False):
+    def __init__(self, stationary=False, capacity_control=False):
         super().__init__()
         self.stationary = stationary
+        if capacity_control:
+            extra = ConvBlock(WIDTH)
+            torch.nn.init.zeros_(extra.mix.weight)
+            torch.nn.init.zeros_(extra.mix.bias)
+            self.local.append(extra)
 
     def coefficients(self, image):
         packed = F.pixel_unshuffle(image, TILE)
