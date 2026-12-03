@@ -1,0 +1,20 @@
+{
+  "configs\\protocol.json": "8316dfb6f89449c06f5fc5c5be140057502e0531eeec0b0a46beaadcf6075331",
+  "fidelity_metrics.py": "edf3f6da8e5afa3f82230b825e132f814056b0cdc8dabd58c47752810868cf6c",
+  "joint\\assess.py": "645e956b4a5d065021798417553e4e477cb2a5d98b463a2af42004f19ca5d9b2",
+  "joint\\audit.py": "be8f8b2c1d507ee0d7fa67ae3412ce27a903102b0889be5e736980cab8813da6",
+  "joint\\check.py": "f3bf2b8612b1011fa7ac380d8214b3993a8fc3b4b3964a9b8533585555f746da",
+  "joint\\data.py": "3598a6c225c5e901dbdfe5fb8e21631a5ac61bf333e21a2803472da2e4782f8e",
+  "joint\\diagnose.py": "ca15135dbc64bd8f1fadb3a9810972b3fa56b74ef4a1b6b0ee6b3a38c727d970",
+  "joint\\model.py": "ff4581d7cda4e8b8ab7b36e15b7feea8e22cf0d35673b4e0ff73c7f68e04f3d3",
+  "joint\\objective.py": "90aa66c65257eb099bcafa5639178b613fbe33ccb476237a0bf2c243ceeeb6af",
+  "joint\\run.py": "09071bc15214628976fe3bbeb2949ac835d3adc67c7a1fb9888e4148fb8f8bf3",
+  "joint\\runtime.py": "9e5c64bff0aeb178e09f1282ea6b7f72966a0687cb3c81a1f5f49a5da3431d53",
+  "joint\\test.py": "dcb81087e8f83566ffaf0f2f135388a00e2b37295fba2dd027a993cc021cfccb",
+  "joint\\train.py": "04d2b1d5181a8e5c3833e8b76d405886257d12bd21c618dcea1f103c2f4f5e34",
+  "joint\\verify_data.py": "26a888ef4f66dbadb5bf7d3eff7b279599fb158d6632f2e0750c31b37d02e3d1",
+  "manifests\\audit.json": "ca2227c018bb5b7f9c26be673b0102a8cf66e62c8d9fc0632209cd695916d068",
+  "manifests\\data_identity.json": "3b70758d80d63315694578313fe513e20304827d6c707449d4c3205a7c8da30c",
+  "original_loss.py": "f43a70fe3bc81a0abc5c5102dbe7a5bafca6c2ec08ae54b61373262c1c4ae15b",
+  "original_model.py": "aaa1f2af42e246b2b67d3daf8141feba75e24ada5a0fe5063cf236dc6cb32f19"
+}

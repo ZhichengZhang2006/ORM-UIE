@@ -1,0 +1,43 @@
+{
+  "version": "ORM-v4.0-joint-20261203",
+  "architecture": "original ORM 115230 parameters, PixelUnshuffle4 width64 pool bands2/4/8 fullRGB matrices",
+  "variants": [
+    "J0",
+    "J1",
+    "J2",
+    "J3"
+  ],
+  "steps": 60000,
+  "seed": 42,
+  "source_images_per_update": 4,
+  "supervised_views_per_update": 8,
+  "source_probabilities": {
+    "UIEB": 0.25,
+    "LSUI": 0.25,
+    "UFO": 0.25,
+    "EUVP-s": 0.125,
+    "EUVP-d": 0.125
+  },
+  "validation_interval": 1000,
+  "checkpoint_interval": 500,
+  "warmup_steps": 1000,
+  "learning_rate": 0.001,
+  "minimum_learning_rate": 4e-05,
+  "weight_decay": 0.001,
+  "equivariance_warmup": 5000,
+  "equivariance_ramp_end": 15000,
+  "gradient_budget_fraction": 0.1,
+  "gradient_budget_ema": 0.95,
+  "gradient_measure_interval": 100,
+  "border": 16,
+  "minimum_macro_gain_db": 0.1,
+  "minimum_positive_families": 3,
+  "maximum_dataset_psnr_drop_db": 0.05,
+  "maximum_dataset_ssim_drop": 0.0005,
+  "maximum_color_error_relative_increase": 0.01,
+  "release_policy": "No early performance selection. Four complete seed42 joint trainings precede validation-only advancement.",
+  "maximum_degraded_image_fraction": 0.5,
+  "minimum_detail_rms_ratio": 0.5,
+  "minimum_edge_energy_ratio": 0.8,
+  "maximum_equivariance_error_ratio": 0.8
+}

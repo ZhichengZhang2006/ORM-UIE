@@ -1,27 +1,13 @@
-# ORM-UIE
+# ORM v4.0 联合训练
 
-水下图像增强实验项目。当前版本为 **v3.0.0**，研究保真优先的轻量化 Multiband 修改。历史 **v2.0.0** 保留光学校正、统计恢复与下游检测实验。
+本轮按2026-12-03方案，研究来源均衡联合训练及输出/颜色/细节平移一致性，保留原三频带全RGB矩阵和115230参数架构。J0–J3的变化只在训练损失。当前尚无新轮正式效果结论。
 
-| 版本 | 代码与说明 | 主要结果 |
-|---|---|---|
-| v2.0.0 | [版本 README](versions/v2.0/README.md) · [冻结分支](https://github.com/ZhichengZhang2006/ORM-UIE/tree/v2.0.0) | A1 五库同预算 PSNR 未取得稳定优势；DUO 检测重训后接近原图基线。 |
-| v3.0.0 | [版本 README](versions/v3.0/README.md) · [实验报告](reports/fidelity_v3/REPORT.md) | P4 精简损失在 UIEB/LSUI 三种子测试平均 +0.074/+0.035 dB，UFO/EUVP-s 无变化，EUVP-d +0.001 dB；未达到 +0.3 dB 目标。 |
+运行环境通过 `ORM_DATA_PROJECT` 指向已核验的历史数据缓存。本轮实际清单和跨库审核位于 manifests，原始方案位于 docs，固定配置位于 configs/protocol.json，执行决策见 decisions.md。
 
-## v3.0 的研究改动
-
-`fidelity_model.py` 在原 `original_model.py` 上提供子像素残差、显式 RGB 增益及可折叠的训练期深度卷积分支。`fidelity_objective.py` 提供保真优先损失。开发集验证选择保留了原 P0 结构，因此最终 P4 的质量变化来自损失配方。开发运行中自适应 SSIM 权重始终达到上限 1，**不能据此宣称自适应控制有效**。
-
-## 复现入口
-
-本机使用 `D:/Anaconda/envs/mmcv/python.exe`，数据位于 `D:/DataSet/UnderWaterDataset`。先按 [固定实验协议](versions/v3.0/PROTOCOL.md) 准备 v2.0 的已审计数据清单、缓存和 A0 检查点，再从项目根目录运行。
-
-```powershell
-& 'D:/Anaconda/envs/mmcv/python.exe' tools/check_fidelity_v3.py
-powershell -ExecutionPolicy Bypass -File .\Run-Fidelity-V3.ps1
-powershell -ExecutionPolicy Bypass -File .\Finalize-Fidelity-V3.ps1
-& 'D:/Anaconda/envs/mmcv/python.exe' tools/verify_fidelity_v3.py
-& 'D:/Anaconda/envs/mmcv/python.exe' tools/report_fidelity_v3.py
+```bash
+export ORM_DATA_PROJECT=/home/user/orm_uie_v31_20261203
+export PYTHONPATH=.
+/home/user/Conda/CDF_FFT/bin/python -u -m joint.train --variant J0
 ```
 
-训练从同数据集、同种子的 A0 权重配对继续 8,000 步，验证 PSNR 选模型，独立测试使用固定清单。暂停后可从每 500 步保存的完整训练状态继续。公开仓库包含源码、协议、汇总结果和逐图配对差值；数据、缓存、检查点、增强图像和检测权重留在本机。完整文件边界见 [版本说明](VERSIONING.md)。
-
+`joint.run` 负责完整首轮队列、测试、验证门槛和条件后续运行。SIGTERM/SIGINT 会在当前优化器更新后保存 last.pt，恢复时核对源代码与清单哈希并恢复优化器、梯度预算EMA和随机数状态。日志记录步数、数据暴露、各域验证指标、梯度预算和余弦、颜色/细节RMS。
