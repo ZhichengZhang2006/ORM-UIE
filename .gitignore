@@ -14,3 +14,9 @@ logs/
 results/
 manifests/review/
 cache/
+
+wheelhouse/
+vendor/
+detector_resources/
+duo_validation/
+*.whl

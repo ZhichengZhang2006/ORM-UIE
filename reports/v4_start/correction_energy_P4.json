@@ -1,0 +1,1444 @@
+{
+  "records": [
+    {
+      "dataset": "UIEB",
+      "index": 63,
+      "matrix_saturation_fraction": 0.026297111064195633,
+      "color_rms": 0.20221300423145294,
+      "detail_rms": 0.02509716898202896,
+      "input_edge_energy": 0.0009333406342193484,
+      "output_edge_energy": 0.003436309052631259
+    },
+    {
+      "dataset": "UIEB",
+      "index": 38,
+      "matrix_saturation_fraction": 0.0,
+      "color_rms": 0.12606455385684967,
+      "detail_rms": 0.02498362399637699,
+      "input_edge_energy": 0.0006750822067260742,
+      "output_edge_energy": 0.0036026877351105213
+    },
+    {
+      "dataset": "UIEB",
+      "index": 51,
+      "matrix_saturation_fraction": 0.0,
+      "color_rms": 0.15057900547981262,
+      "detail_rms": 0.042707692831754684,
+      "input_edge_energy": 0.0030770436860620975,
+      "output_edge_energy": 0.011998523026704788
+    },
+    {
+      "dataset": "UIEB",
+      "index": 70,
+      "matrix_saturation_fraction": 0.0,
+      "color_rms": 0.02853698469698429,
+      "detail_rms": 0.00916998740285635,
+      "input_edge_energy": 0.00807393342256546,
+      "output_edge_energy": 0.009550980292260647
+    },
+    {
+      "dataset": "UIEB",
+      "index": 80,
+      "matrix_saturation_fraction": 0.0,
+      "color_rms": 0.12631478905677795,
+      "detail_rms": 0.022018613293766975,
+      "input_edge_energy": 0.0016206104774028063,
+      "output_edge_energy": 0.004744506441056728
+    },
+    {
+      "dataset": "UIEB",
+      "index": 77,
+      "matrix_saturation_fraction": 0.0,
+      "color_rms": 0.16328085958957672,
+      "detail_rms": 0.044547561556100845,
+      "input_edge_energy": 0.002365917433053255,
+      "output_edge_energy": 0.010654697194695473
+    },
+    {
+      "dataset": "UIEB",
+      "index": 34,
+      "matrix_saturation_fraction": 1.8649630874278955e-05,
+      "color_rms": 0.0914454311132431,
+      "detail_rms": 0.00945277325809002,
+      "input_edge_energy": 0.0017686972860246897,
+      "output_edge_energy": 0.002563665620982647
+    },
+    {
+      "dataset": "UIEB",
+      "index": 6,
+      "matrix_saturation_fraction": 0.0,
+      "color_rms": 0.16281475126743317,
+      "detail_rms": 0.02498725987970829,
+      "input_edge_energy": 0.0005517367972061038,
+      "output_edge_energy": 0.0022490087430924177
+    },
+    {
+      "dataset": "UIEB",
+      "index": 5,
+      "matrix_saturation_fraction": 0.0,
+      "color_rms": 0.13176745176315308,
+      "detail_rms": 0.023334864526987076,
+      "input_edge_energy": 0.0006911833770573139,
+      "output_edge_energy": 0.002996377879753709
+    },
+    {
+      "dataset": "UIEB",
+      "index": 71,
+      "matrix_saturation_fraction": 0.0,
+      "color_rms": 0.05447497218847275,
+      "detail_rms": 0.015180046670138836,
+      "input_edge_energy": 0.005340299569070339,
+      "output_edge_energy": 0.006755235139280558
+    },
+    {
+      "dataset": "UIEB",
+      "index": 54,
+      "matrix_saturation_fraction": 0.0,
+      "color_rms": 0.13045920431613922,
+      "detail_rms": 0.0418836735188961,
+      "input_edge_energy": 0.0025996272452175617,
+      "output_edge_energy": 0.01052498072385788
+    },
+    {
+      "dataset": "UIEB",
+      "index": 61,
+      "matrix_saturation_fraction": 0.0,
+      "color_rms": 0.2247929573059082,
+      "detail_rms": 0.022706888616085052,
+      "input_edge_energy": 0.0011420834343880415,
+      "output_edge_energy": 0.004028940573334694
+    },
+    {
+      "dataset": "UIEB",
+      "index": 20,
+      "matrix_saturation_fraction": 0.010315506719052792,
+      "color_rms": 0.15366700291633606,
+      "detail_rms": 0.04709568992257118,
+      "input_edge_energy": 0.0011238704901188612,
+      "output_edge_energy": 0.007936283946037292
+    },
+    {
+      "dataset": "UIEB",
+      "index": 37,
+      "matrix_saturation_fraction": 0.0,
+      "color_rms": 0.03619334101676941,
+      "detail_rms": 0.013604262843728065,
+      "input_edge_energy": 0.005341410171240568,
+      "output_edge_energy": 0.007900991477072239
+    },
+    {
+      "dataset": "UIEB",
+      "index": 67,
+      "matrix_saturation_fraction": 0.0,
+      "color_rms": 0.04369565099477768,
+      "detail_rms": 0.01841532252728939,
+      "input_edge_energy": 0.0021529062651097775,
+      "output_edge_energy": 0.004337979014962912
+    },
+    {
+      "dataset": "UIEB",
+      "index": 35,
+      "matrix_saturation_fraction": 0.0,
+      "color_rms": 0.12443910539150238,
+      "detail_rms": 0.01857711188495159,
+      "input_edge_energy": 0.0003200738865416497,
+      "output_edge_energy": 0.0014088109601289034
+    },
+    {
+      "dataset": "UIEB",
+      "index": 29,
+      "matrix_saturation_fraction": 0.0,
+      "color_rms": 0.09651654958724976,
+      "detail_rms": 0.010567943565547466,
+      "input_edge_energy": 0.004089208319783211,
+      "output_edge_energy": 0.005355378612875938
+    },
+    {
+      "dataset": "UIEB",
+      "index": 13,
+      "matrix_saturation_fraction": 0.009727195836603642,
+      "color_rms": 0.15926127135753632,
+      "detail_rms": 0.03288315236568451,
+      "input_edge_energy": 0.0007454239530488849,
+      "output_edge_energy": 0.0046228631399571896
+    },
+    {
+      "dataset": "UIEB",
+      "index": 75,
+      "matrix_saturation_fraction": 0.0,
+      "color_rms": 0.09164641797542572,
+      "detail_rms": 0.0325082503259182,
+      "input_edge_energy": 0.005187198054045439,
+      "output_edge_energy": 0.011490104719996452
+    },
+    {
+      "dataset": "UIEB",
+      "index": 46,
+      "matrix_saturation_fraction": 0.00965203158557415,
+      "color_rms": 0.2134072333574295,
+      "detail_rms": 0.03471566364169121,
+      "input_edge_energy": 0.0029708421789109707,
+      "output_edge_energy": 0.008787646889686584
+    },
+    {
+      "dataset": "UIEB",
+      "index": 53,
+      "matrix_saturation_fraction": 1.6389069060096517e-05,
+      "color_rms": 0.12705540657043457,
+      "detail_rms": 0.027725080028176308,
+      "input_edge_energy": 0.00043574575101956725,
+      "output_edge_energy": 0.002855721628293395
+    },
+    {
+      "dataset": "UIEB",
+      "index": 69,
+      "matrix_saturation_fraction": 1.0737666343629826e-05,
+      "color_rms": 0.04811558127403259,
+      "detail_rms": 0.011619966477155685,
+      "input_edge_energy": 0.007719612680375576,
+      "output_edge_energy": 0.009425289928913116
+    },
+    {
+      "dataset": "UIEB",
+      "index": 87,
+      "matrix_saturation_fraction": 5.651403398587718e-07,
+      "color_rms": 0.11370503902435303,
+      "detail_rms": 0.02290976420044899,
+      "input_edge_energy": 0.009597140364348888,
+      "output_edge_energy": 0.014617405831813812
+    },
+    {
+      "dataset": "UIEB",
+      "index": 26,
+      "matrix_saturation_fraction": 0.0,
+      "color_rms": 0.07010886818170547,
+      "detail_rms": 0.013567008078098297,
+      "input_edge_energy": 0.005286389030516148,
+      "output_edge_energy": 0.007927512750029564
+    },
+    {
+      "dataset": "UIEB",
+      "index": 57,
+      "matrix_saturation_fraction": 0.0,
+      "color_rms": 0.10259337723255157,
+      "detail_rms": 0.018340351060032845,
+      "input_edge_energy": 0.002482898533344269,
+      "output_edge_energy": 0.005011670757085085
+    },
+    {
+      "dataset": "UIEB",
+      "index": 64,
+      "matrix_saturation_fraction": 0.0497996024787426,
+      "color_rms": 0.2983258068561554,
+      "detail_rms": 0.018174301832914352,
+      "input_edge_energy": 0.0006849558558315039,
+      "output_edge_energy": 0.0021005934104323387
+    },
+    {
+      "dataset": "UIEB",
+      "index": 14,
+      "matrix_saturation_fraction": 0.017437970265746117,
+      "color_rms": 0.18509478867053986,
+      "detail_rms": 0.03310311213135719,
+      "input_edge_energy": 0.0006728959269821644,
+      "output_edge_energy": 0.004355340730398893
+    },
+    {
+      "dataset": "UIEB",
+      "index": 81,
+      "matrix_saturation_fraction": 0.0,
+      "color_rms": 0.09134837985038757,
+      "detail_rms": 0.024629920721054077,
+      "input_edge_energy": 0.0011985891032963991,
+      "output_edge_energy": 0.003995468840003014
+    },
+    {
+      "dataset": "UIEB",
+      "index": 45,
+      "matrix_saturation_fraction": 0.05514921993017197,
+      "color_rms": 0.2669753432273865,
+      "detail_rms": 0.031808868050575256,
+      "input_edge_energy": 0.0030398634262382984,
+      "output_edge_energy": 0.007702955976128578
+    },
+    {
+      "dataset": "UIEB",
+      "index": 33,
+      "matrix_saturation_fraction": 0.0,
+      "color_rms": 0.11389090120792389,
+      "detail_rms": 0.02460598759353161,
+      "input_edge_energy": 0.0005719938781112432,
+      "output_edge_energy": 0.002859649248421192
+    },
+    {
+      "dataset": "UIEB",
+      "index": 9,
+      "matrix_saturation_fraction": 0.0,
+      "color_rms": 0.09945373237133026,
+      "detail_rms": 0.035892803221940994,
+      "input_edge_energy": 0.002101908903568983,
+      "output_edge_energy": 0.008311699144542217
+    },
+    {
+      "dataset": "UIEB",
+      "index": 39,
+      "matrix_saturation_fraction": 0.003803959582000971,
+      "color_rms": 0.1203119158744812,
+      "detail_rms": 0.01849803701043129,
+      "input_edge_energy": 0.001986931776627898,
+      "output_edge_energy": 0.004228328354656696
+    },
+    {
+      "dataset": "LSUI",
+      "index": 34,
+      "matrix_saturation_fraction": 0.06502843648195267,
+      "color_rms": 0.19904214143753052,
+      "detail_rms": 0.034297194331884384,
+      "input_edge_energy": 0.0014823856763541698,
+      "output_edge_energy": 0.005790974944829941
+    },
+    {
+      "dataset": "LSUI",
+      "index": 187,
+      "matrix_saturation_fraction": 5.651403625961393e-06,
+      "color_rms": 0.04504790157079697,
+      "detail_rms": 0.018600691109895706,
+      "input_edge_energy": 0.004154488909989595,
+      "output_edge_energy": 0.006656210869550705
+    },
+    {
+      "dataset": "LSUI",
+      "index": 298,
+      "matrix_saturation_fraction": 0.0,
+      "color_rms": 0.11121939867734909,
+      "detail_rms": 0.014880053699016571,
+      "input_edge_energy": 0.0022216830402612686,
+      "output_edge_energy": 0.003560599172487855
+    },
+    {
+      "dataset": "LSUI",
+      "index": 309,
+      "matrix_saturation_fraction": 0.00018084491603076458,
+      "color_rms": 0.07982509583234787,
+      "detail_rms": 0.017682626843452454,
+      "input_edge_energy": 0.002453640103340149,
+      "output_edge_energy": 0.004587325267493725
+    },
+    {
+      "dataset": "LSUI",
+      "index": 386,
+      "matrix_saturation_fraction": 0.042222198098897934,
+      "color_rms": 0.2065335512161255,
+      "detail_rms": 0.015963885933160782,
+      "input_edge_energy": 0.00026678491849452257,
+      "output_edge_energy": 0.0012998972088098526
+    },
+    {
+      "dataset": "LSUI",
+      "index": 207,
+      "matrix_saturation_fraction": 0.0,
+      "color_rms": 0.0928463488817215,
+      "detail_rms": 0.007749061565846205,
+      "input_edge_energy": 0.0015909518115222454,
+      "output_edge_energy": 0.002033967524766922
+    },
+    {
+      "dataset": "LSUI",
+      "index": 186,
+      "matrix_saturation_fraction": 0.00045324256643652916,
+      "color_rms": 0.0907808169722557,
+      "detail_rms": 0.020762285217642784,
+      "input_edge_energy": 0.003329829778522253,
+      "output_edge_energy": 0.005981866270303726
+    },
+    {
+      "dataset": "LSUI",
+      "index": 37,
+      "matrix_saturation_fraction": 0.003444530302658677,
+      "color_rms": 0.2239350527524948,
+      "detail_rms": 0.019536398351192474,
+      "input_edge_energy": 0.0005485211731866002,
+      "output_edge_energy": 0.002152282278984785
+    },
+    {
+      "dataset": "LSUI",
+      "index": 35,
+      "matrix_saturation_fraction": 0.06137198209762573,
+      "color_rms": 0.20037277042865753,
+      "detail_rms": 0.034757427871227264,
+      "input_edge_energy": 0.0016776337288320065,
+      "output_edge_energy": 0.006166230887174606
+    },
+    {
+      "dataset": "LSUI",
+      "index": 292,
+      "matrix_saturation_fraction": 0.006310922093689442,
+      "color_rms": 0.12196354568004608,
+      "detail_rms": 0.01020839437842369,
+      "input_edge_energy": 0.0013353570830076933,
+      "output_edge_energy": 0.0016500018537044525
+    },
+    {
+      "dataset": "LSUI",
+      "index": 342,
+      "matrix_saturation_fraction": 0.01142205111682415,
+      "color_rms": 0.10671786963939667,
+      "detail_rms": 0.016807174310088158,
+      "input_edge_energy": 0.0025436661671847105,
+      "output_edge_energy": 0.004394900519400835
+    },
+    {
+      "dataset": "LSUI",
+      "index": 172,
+      "matrix_saturation_fraction": 0.001407764619216323,
+      "color_rms": 0.07606919854879379,
+      "detail_rms": 0.011025245301425457,
+      "input_edge_energy": 0.0014359133783727884,
+      "output_edge_energy": 0.002065187320113182
+    },
+    {
+      "dataset": "LSUI",
+      "index": 96,
+      "matrix_saturation_fraction": 0.002475879853591323,
+      "color_rms": 0.11201432347297668,
+      "detail_rms": 0.022907797247171402,
+      "input_edge_energy": 0.000715352245606482,
+      "output_edge_energy": 0.003094324143603444
+    },
+    {
+      "dataset": "LSUI",
+      "index": 210,
+      "matrix_saturation_fraction": 0.020264802500605583,
+      "color_rms": 0.12563423812389374,
+      "detail_rms": 0.01945156790316105,
+      "input_edge_energy": 0.002971949055790901,
+      "output_edge_energy": 0.00550032127648592
+    },
+    {
+      "dataset": "LSUI",
+      "index": 395,
+      "matrix_saturation_fraction": 0.0417853482067585,
+      "color_rms": 0.19978666305541992,
+      "detail_rms": 0.015167373232543468,
+      "input_edge_energy": 0.0002802711969707161,
+      "output_edge_energy": 0.0012508563231676817
+    },
+    {
+      "dataset": "LSUI",
+      "index": 212,
+      "matrix_saturation_fraction": 0.0,
+      "color_rms": 0.04920320212841034,
+      "detail_rms": 0.015331755392253399,
+      "input_edge_energy": 0.002700232435017824,
+      "output_edge_energy": 0.004383808001875877
+    },
+    {
+      "dataset": "LSUI",
+      "index": 153,
+      "matrix_saturation_fraction": 0.00177001953125,
+      "color_rms": 0.08154990524053574,
+      "detail_rms": 0.00659664161503315,
+      "input_edge_energy": 0.0006560570327565074,
+      "output_edge_energy": 0.0009945244528353214
+    },
+    {
+      "dataset": "LSUI",
+      "index": 80,
+      "matrix_saturation_fraction": 0.0003272162575740367,
+      "color_rms": 0.10754182189702988,
+      "detail_rms": 0.009753654710948467,
+      "input_edge_energy": 0.0008827674901112914,
+      "output_edge_energy": 0.0015808388125151396
+    },
+    {
+      "dataset": "LSUI",
+      "index": 345,
+      "matrix_saturation_fraction": 0.00041142216650769114,
+      "color_rms": 0.06990142166614532,
+      "detail_rms": 0.012611424550414085,
+      "input_edge_energy": 0.0012861208524554968,
+      "output_edge_energy": 0.0022827028296887875
+    },
+    {
+      "dataset": "LSUI",
+      "index": 230,
+      "matrix_saturation_fraction": 0.00047245732275769114,
+      "color_rms": 0.0722469836473465,
+      "detail_rms": 0.017414133995771408,
+      "input_edge_energy": 0.0041948771104216576,
+      "output_edge_energy": 0.006284770090132952
+    },
+    {
+      "dataset": "LSUI",
+      "index": 269,
+      "matrix_saturation_fraction": 0.0,
+      "color_rms": 0.0705314502120018,
+      "detail_rms": 0.014277109876275063,
+      "input_edge_energy": 0.001598451635800302,
+      "output_edge_energy": 0.002464915160089731
+    },
+    {
+      "dataset": "LSUI",
+      "index": 346,
+      "matrix_saturation_fraction": 0.0034756131935864687,
+      "color_rms": 0.09395578503608704,
+      "detail_rms": 0.011985410004854202,
+      "input_edge_energy": 0.0014748144894838333,
+      "output_edge_energy": 0.00207204045727849
+    },
+    {
+      "dataset": "LSUI",
+      "index": 190,
+      "matrix_saturation_fraction": 0.0008567527402192354,
+      "color_rms": 0.054730597883462906,
+      "detail_rms": 0.015475437045097351,
+      "input_edge_energy": 0.002707597566768527,
+      "output_edge_energy": 0.004580507054924965
+    },
+    {
+      "dataset": "LSUI",
+      "index": 174,
+      "matrix_saturation_fraction": 0.005837334785610437,
+      "color_rms": 0.07642695307731628,
+      "detail_rms": 0.010729312896728516,
+      "input_edge_energy": 0.0018647508695721626,
+      "output_edge_energy": 0.0026748059317469597
+    },
+    {
+      "dataset": "LSUI",
+      "index": 321,
+      "matrix_saturation_fraction": 0.007822672836482525,
+      "color_rms": 0.08492284268140793,
+      "detail_rms": 0.016621004790067673,
+      "input_edge_energy": 0.0024957817513495684,
+      "output_edge_energy": 0.0040478636510670185
+    },
+    {
+      "dataset": "LSUI",
+      "index": 279,
+      "matrix_saturation_fraction": 0.004846078343689442,
+      "color_rms": 0.12552116811275482,
+      "detail_rms": 0.019850045442581177,
+      "input_edge_energy": 0.0009613471338525414,
+      "output_edge_energy": 0.002828173339366913
+    },
+    {
+      "dataset": "LSUI",
+      "index": 75,
+      "matrix_saturation_fraction": 0.0022820367012172937,
+      "color_rms": 0.09959623962640762,
+      "detail_rms": 0.009691998362541199,
+      "input_edge_energy": 0.0019017566228285432,
+      "output_edge_energy": 0.00294957822188735
+    },
+    {
+      "dataset": "LSUI",
+      "index": 326,
+      "matrix_saturation_fraction": 0.0010929814307019114,
+      "color_rms": 0.06919223070144653,
+      "detail_rms": 0.019567720592021942,
+      "input_edge_energy": 0.003494353499263525,
+      "output_edge_energy": 0.0060221063904464245
+    },
+    {
+      "dataset": "LSUI",
+      "index": 305,
+      "matrix_saturation_fraction": 0.0048777260817587376,
+      "color_rms": 0.09721072018146515,
+      "detail_rms": 0.009705261327326298,
+      "input_edge_energy": 0.0013941333163529634,
+      "output_edge_energy": 0.0020659982692450285
+    },
+    {
+      "dataset": "LSUI",
+      "index": 169,
+      "matrix_saturation_fraction": 0.0451812744140625,
+      "color_rms": 0.22418177127838135,
+      "detail_rms": 0.013527997769415379,
+      "input_edge_energy": 7.778385042911395e-05,
+      "output_edge_energy": 0.0006918397266417742
+    },
+    {
+      "dataset": "LSUI",
+      "index": 52,
+      "matrix_saturation_fraction": 0.002235129941254854,
+      "color_rms": 0.20874597132205963,
+      "detail_rms": 0.014714916236698627,
+      "input_edge_energy": 0.0008259039605036378,
+      "output_edge_energy": 0.001967532327398658
+    },
+    {
+      "dataset": "LSUI",
+      "index": 259,
+      "matrix_saturation_fraction": 7.064254168653861e-05,
+      "color_rms": 0.059528179466724396,
+      "detail_rms": 0.016800234094262123,
+      "input_edge_energy": 0.002168205101042986,
+      "output_edge_energy": 0.0038848400581628084
+    },
+    {
+      "dataset": "UFO",
+      "index": 272,
+      "matrix_saturation_fraction": 3.221299994038418e-05,
+      "color_rms": 0.08310189098119736,
+      "detail_rms": 0.014963827095925808,
+      "input_edge_energy": 0.0020018531940877438,
+      "output_edge_energy": 0.0034032941330224276
+    },
+    {
+      "dataset": "UFO",
+      "index": 131,
+      "matrix_saturation_fraction": 0.0007431595586240292,
+      "color_rms": 0.08009596914052963,
+      "detail_rms": 0.01671704836189747,
+      "input_edge_energy": 0.002299441024661064,
+      "output_edge_energy": 0.0038968422450125217
+    },
+    {
+      "dataset": "UFO",
+      "index": 205,
+      "matrix_saturation_fraction": 0.00010398582526249811,
+      "color_rms": 0.05830271169543266,
+      "detail_rms": 0.017370956018567085,
+      "input_edge_energy": 0.001902115298435092,
+      "output_edge_energy": 0.003416691906750202
+    },
+    {
+      "dataset": "UFO",
+      "index": 213,
+      "matrix_saturation_fraction": 0.00015993471606634557,
+      "color_rms": 0.07725972682237625,
+      "detail_rms": 0.012598094530403614,
+      "input_edge_energy": 0.0016084916424006224,
+      "output_edge_energy": 0.0025311526842415333
+    },
+    {
+      "dataset": "UFO",
+      "index": 268,
+      "matrix_saturation_fraction": 0.0001695421087788418,
+      "color_rms": 0.05295174941420555,
+      "detail_rms": 0.02287820726633072,
+      "input_edge_energy": 0.004051725380122662,
+      "output_edge_energy": 0.006271570920944214
+    },
+    {
+      "dataset": "UFO",
+      "index": 143,
+      "matrix_saturation_fraction": 5.651403625961393e-06,
+      "color_rms": 0.09646491706371307,
+      "detail_rms": 0.006839384324848652,
+      "input_edge_energy": 0.0004995079361833632,
+      "output_edge_energy": 0.0006855648825876415
+    },
+    {
+      "dataset": "UFO",
+      "index": 128,
+      "matrix_saturation_fraction": 0.0,
+      "color_rms": 0.08098851144313812,
+      "detail_rms": 0.012291129678487778,
+      "input_edge_energy": 0.0023911234457045794,
+      "output_edge_energy": 0.003207811154425144
+    },
+    {
+      "dataset": "UFO",
+      "index": 25,
+      "matrix_saturation_fraction": 0.000127721723401919,
+      "color_rms": 0.11315224319696426,
+      "detail_rms": 0.013020463287830353,
+      "input_edge_energy": 0.002459184033796191,
+      "output_edge_energy": 0.0035066045820713043
+    },
+    {
+      "dataset": "UFO",
+      "index": 23,
+      "matrix_saturation_fraction": 0.0004340277810115367,
+      "color_rms": 0.06657379120588303,
+      "detail_rms": 0.01910499483346939,
+      "input_edge_energy": 0.0027700781356543303,
+      "output_edge_energy": 0.004548622295260429
+    },
+    {
+      "dataset": "UFO",
+      "index": 201,
+      "matrix_saturation_fraction": 0.00015202275244519114,
+      "color_rms": 0.07056444138288498,
+      "detail_rms": 0.02025868371129036,
+      "input_edge_energy": 0.0027440893463790417,
+      "output_edge_energy": 0.005166194401681423
+    },
+    {
+      "dataset": "UFO",
+      "index": 233,
+      "matrix_saturation_fraction": 0.0,
+      "color_rms": 0.06014122813940048,
+      "detail_rms": 0.012592214159667492,
+      "input_edge_energy": 0.0011579147540032864,
+      "output_edge_energy": 0.0019666904117912054
+    },
+    {
+      "dataset": "UFO",
+      "index": 117,
+      "matrix_saturation_fraction": 7.346824531850871e-06,
+      "color_rms": 0.09843608736991882,
+      "detail_rms": 0.01458714623004198,
+      "input_edge_energy": 0.002558534499257803,
+      "output_edge_energy": 0.003981711342930794
+    },
+    {
+      "dataset": "UFO",
+      "index": 67,
+      "matrix_saturation_fraction": 0.00031421802123077214,
+      "color_rms": 0.044937655329704285,
+      "detail_rms": 0.021464945748448372,
+      "input_edge_energy": 0.0028244624845683575,
+      "output_edge_energy": 0.005118124186992645
+    },
+    {
+      "dataset": "UFO",
+      "index": 282,
+      "matrix_saturation_fraction": 0.00016049985424615443,
+      "color_rms": 0.06648990511894226,
+      "detail_rms": 0.014410615898668766,
+      "input_edge_energy": 0.002083829138427973,
+      "output_edge_energy": 0.003234305651858449
+    },
+    {
+      "dataset": "UFO",
+      "index": 271,
+      "matrix_saturation_fraction": 0.00010285554162692279,
+      "color_rms": 0.07582765817642212,
+      "detail_rms": 0.02557169646024704,
+      "input_edge_energy": 0.004899563267827034,
+      "output_edge_energy": 0.008670652285218239
+    },
+    {
+      "dataset": "UFO",
+      "index": 145,
+      "matrix_saturation_fraction": 3.786440356634557e-05,
+      "color_rms": 0.06174240633845329,
+      "detail_rms": 0.012307949364185333,
+      "input_edge_energy": 0.0015339985257014632,
+      "output_edge_energy": 0.0022585722617805004
+    },
+    {
+      "dataset": "UFO",
+      "index": 106,
+      "matrix_saturation_fraction": 0.0005142777226865292,
+      "color_rms": 0.1016211211681366,
+      "detail_rms": 0.010707017034292221,
+      "input_edge_energy": 0.0013158489018678665,
+      "output_edge_energy": 0.001680430956184864
+    },
+    {
+      "dataset": "UFO",
+      "index": 55,
+      "matrix_saturation_fraction": 1.4128508155408781e-05,
+      "color_rms": 0.0872453898191452,
+      "detail_rms": 0.01219871174544096,
+      "input_edge_energy": 0.001142473891377449,
+      "output_edge_energy": 0.0013943297090008855
+    },
+    {
+      "dataset": "UFO",
+      "index": 239,
+      "matrix_saturation_fraction": 2.317075450264383e-05,
+      "color_rms": 0.10045097023248672,
+      "detail_rms": 0.02284540794789791,
+      "input_edge_energy": 0.003906860947608948,
+      "output_edge_energy": 0.006803559605032206
+    },
+    {
+      "dataset": "UFO",
+      "index": 160,
+      "matrix_saturation_fraction": 5.651403398587718e-07,
+      "color_rms": 0.07962051779031754,
+      "detail_rms": 0.01286914013326168,
+      "input_edge_energy": 0.0012948248768225312,
+      "output_edge_energy": 0.002362123690545559
+    },
+    {
+      "dataset": "UFO",
+      "index": 188,
+      "matrix_saturation_fraction": 0.0006092212861403823,
+      "color_rms": 0.0659707635641098,
+      "detail_rms": 0.013456620275974274,
+      "input_edge_energy": 0.0015984928468242288,
+      "output_edge_energy": 0.002476606983691454
+    },
+    {
+      "dataset": "UFO",
+      "index": 241,
+      "matrix_saturation_fraction": 0.0026680275332182646,
+      "color_rms": 0.06096712499856949,
+      "detail_rms": 0.019417112693190575,
+      "input_edge_energy": 0.0016754730604588985,
+      "output_edge_energy": 0.002783161820843816
+    },
+    {
+      "dataset": "UFO",
+      "index": 133,
+      "matrix_saturation_fraction": 0.0003368236357346177,
+      "color_rms": 0.048417381942272186,
+      "detail_rms": 0.021583447232842445,
+      "input_edge_energy": 0.004154488909989595,
+      "output_edge_energy": 0.006243225187063217
+    },
+    {
+      "dataset": "UFO",
+      "index": 118,
+      "matrix_saturation_fraction": 1.1302806797175435e-06,
+      "color_rms": 0.04590597003698349,
+      "detail_rms": 0.02709275484085083,
+      "input_edge_energy": 0.0035330592654645443,
+      "output_edge_energy": 0.006886981427669525
+    },
+    {
+      "dataset": "UFO",
+      "index": 221,
+      "matrix_saturation_fraction": 0.00012602629431057721,
+      "color_rms": 0.09138526022434235,
+      "detail_rms": 0.017949623987078667,
+      "input_edge_energy": 0.003376242471858859,
+      "output_edge_energy": 0.005044964607805014
+    },
+    {
+      "dataset": "UFO",
+      "index": 191,
+      "matrix_saturation_fraction": 0.0009240044746547937,
+      "color_rms": 0.0816999301314354,
+      "detail_rms": 0.016366152092814445,
+      "input_edge_energy": 0.0023556521628051996,
+      "output_edge_energy": 0.003722576890140772
+    },
+    {
+      "dataset": "UFO",
+      "index": 52,
+      "matrix_saturation_fraction": 5.651403398587718e-07,
+      "color_rms": 0.12644849717617035,
+      "detail_rms": 0.017739897593855858,
+      "input_edge_energy": 0.002990013686940074,
+      "output_edge_energy": 0.004454602487385273
+    },
+    {
+      "dataset": "UFO",
+      "index": 227,
+      "matrix_saturation_fraction": 5.651403625961393e-06,
+      "color_rms": 0.06858552247285843,
+      "detail_rms": 0.010493820533156395,
+      "input_edge_energy": 0.0009913138346746564,
+      "output_edge_energy": 0.0015244060195982456
+    },
+    {
+      "dataset": "UFO",
+      "index": 207,
+      "matrix_saturation_fraction": 0.0,
+      "color_rms": 0.10856246203184128,
+      "detail_rms": 0.0077134608291089535,
+      "input_edge_energy": 0.0008937736274674535,
+      "output_edge_energy": 0.0011535417288541794
+    },
+    {
+      "dataset": "UFO",
+      "index": 292,
+      "matrix_saturation_fraction": 4.012496356153861e-05,
+      "color_rms": 0.07962404191493988,
+      "detail_rms": 0.018096668645739555,
+      "input_edge_energy": 0.0034070503897964954,
+      "output_edge_energy": 0.0053954352624714375
+    },
+    {
+      "dataset": "UFO",
+      "index": 36,
+      "matrix_saturation_fraction": 0.00014693649427499622,
+      "color_rms": 0.07313250750303268,
+      "detail_rms": 0.015432297252118587,
+      "input_edge_energy": 0.0016849195817485452,
+      "output_edge_energy": 0.0026079369708895683
+    },
+    {
+      "dataset": "UFO",
+      "index": 176,
+      "matrix_saturation_fraction": 0.00010285554162692279,
+      "color_rms": 0.06929158419370651,
+      "detail_rms": 0.02507520094513893,
+      "input_edge_energy": 0.006510445848107338,
+      "output_edge_energy": 0.011099930852651596
+    },
+    {
+      "dataset": "EUVP-s",
+      "index": 192,
+      "matrix_saturation_fraction": 0.018133092671632767,
+      "color_rms": 0.08433523774147034,
+      "detail_rms": 0.012576735578477383,
+      "input_edge_energy": 0.0028324283193796873,
+      "output_edge_energy": 0.004035347141325474
+    },
+    {
+      "dataset": "EUVP-s",
+      "index": 95,
+      "matrix_saturation_fraction": 0.023831402882933617,
+      "color_rms": 0.08626248687505722,
+      "detail_rms": 0.025463148951530457,
+      "input_edge_energy": 0.005596914794296026,
+      "output_edge_energy": 0.009492345154285431
+    },
+    {
+      "dataset": "EUVP-s",
+      "index": 146,
+      "matrix_saturation_fraction": 0.010135792195796967,
+      "color_rms": 0.12147225439548492,
+      "detail_rms": 0.023732062429189682,
+      "input_edge_energy": 0.004552238155156374,
+      "output_edge_energy": 0.007925375364720821
+    },
+    {
+      "dataset": "EUVP-s",
+      "index": 152,
+      "matrix_saturation_fraction": 0.014683476649224758,
+      "color_rms": 0.070603147149086,
+      "detail_rms": 0.01821085438132286,
+      "input_edge_energy": 0.0020132618956267834,
+      "output_edge_energy": 0.0036936583928763866
+    },
+    {
+      "dataset": "EUVP-s",
+      "index": 194,
+      "matrix_saturation_fraction": 0.004686709027737379,
+      "color_rms": 0.11065871268510818,
+      "detail_rms": 0.010318659245967865,
+      "input_edge_energy": 0.0010170305613428354,
+      "output_edge_energy": 0.001491814386099577
+    },
+    {
+      "dataset": "EUVP-s",
+      "index": 206,
+      "matrix_saturation_fraction": 0.0028500028420239687,
+      "color_rms": 0.08281122148036957,
+      "detail_rms": 0.009196607396006584,
+      "input_edge_energy": 0.0008775627939030528,
+      "output_edge_energy": 0.001266649691388011
+    },
+    {
+      "dataset": "EUVP-s",
+      "index": 92,
+      "matrix_saturation_fraction": 0.010883472859859467,
+      "color_rms": 0.13449035584926605,
+      "detail_rms": 0.018971765413880348,
+      "input_edge_energy": 0.0022294132504612207,
+      "output_edge_energy": 0.004141411278396845
+    },
+    {
+      "dataset": "EUVP-s",
+      "index": 18,
+      "matrix_saturation_fraction": 0.014461375772953033,
+      "color_rms": 0.11095569282770157,
+      "detail_rms": 0.02199118584394455,
+      "input_edge_energy": 0.003523258026689291,
+      "output_edge_energy": 0.006509533151984215
+    },
+    {
+      "dataset": "EUVP-s",
+      "index": 16,
+      "matrix_saturation_fraction": 0.005884241312742233,
+      "color_rms": 0.1533430963754654,
+      "detail_rms": 0.01091406773775816,
+      "input_edge_energy": 0.0011912179179489613,
+      "output_edge_energy": 0.0017057812074199319
+    },
+    {
+      "dataset": "EUVP-s",
+      "index": 144,
+      "matrix_saturation_fraction": 0.0053558349609375,
+      "color_rms": 0.09949968755245209,
+      "detail_rms": 0.015412953682243824,
+      "input_edge_energy": 0.001619950751774013,
+      "output_edge_energy": 0.00273246131837368
+    },
+    {
+      "dataset": "EUVP-s",
+      "index": 164,
+      "matrix_saturation_fraction": 0.0012580023612827063,
+      "color_rms": 0.08349476009607315,
+      "detail_rms": 0.00926737580448389,
+      "input_edge_energy": 0.0010515520116314292,
+      "output_edge_energy": 0.0013397792354226112
+    },
+    {
+      "dataset": "EUVP-s",
+      "index": 82,
+      "matrix_saturation_fraction": 0.011891682632267475,
+      "color_rms": 0.10182831436395645,
+      "detail_rms": 0.016469186171889305,
+      "input_edge_energy": 0.0023129256442189217,
+      "output_edge_energy": 0.003935578744858503
+    },
+    {
+      "dataset": "EUVP-s",
+      "index": 49,
+      "matrix_saturation_fraction": 0.008913958445191383,
+      "color_rms": 0.037885695695877075,
+      "detail_rms": 0.023684900254011154,
+      "input_edge_energy": 0.003885955084115267,
+      "output_edge_energy": 0.007338815368711948
+    },
+    {
+      "dataset": "EUVP-s",
+      "index": 104,
+      "matrix_saturation_fraction": 0.020124081522226334,
+      "color_rms": 0.1367252767086029,
+      "detail_rms": 0.020837953314185143,
+      "input_edge_energy": 0.0032238676212728024,
+      "output_edge_energy": 0.006001046858727932
+    },
+    {
+      "dataset": "EUVP-s",
+      "index": 193,
+      "matrix_saturation_fraction": 0.006313747726380825,
+      "color_rms": 0.10221119970083237,
+      "detail_rms": 0.014311172068119049,
+      "input_edge_energy": 0.0022239345125854015,
+      "output_edge_energy": 0.0033587845973670483
+    },
+    {
+      "dataset": "EUVP-s",
+      "index": 103,
+      "matrix_saturation_fraction": 0.011418660171329975,
+      "color_rms": 0.07636497914791107,
+      "detail_rms": 0.015367035754024982,
+      "input_edge_energy": 0.002186967059969902,
+      "output_edge_energy": 0.0036208471283316612
+    },
+    {
+      "dataset": "EUVP-s",
+      "index": 77,
+      "matrix_saturation_fraction": 0.008364076726138592,
+      "color_rms": 0.141645610332489,
+      "detail_rms": 0.013902290724217892,
+      "input_edge_energy": 0.0016608110163360834,
+      "output_edge_energy": 0.002679231110960245
+    },
+    {
+      "dataset": "EUVP-s",
+      "index": 39,
+      "matrix_saturation_fraction": 0.012972796335816383,
+      "color_rms": 0.10930923372507095,
+      "detail_rms": 0.021297918632626534,
+      "input_edge_energy": 0.0029860325157642365,
+      "output_edge_energy": 0.005619709379971027
+    },
+    {
+      "dataset": "EUVP-s",
+      "index": 172,
+      "matrix_saturation_fraction": 0.006759078241884708,
+      "color_rms": 0.046515654772520065,
+      "detail_rms": 0.018523503094911575,
+      "input_edge_energy": 0.0016741156578063965,
+      "output_edge_energy": 0.002988080494105816
+    },
+    {
+      "dataset": "EUVP-s",
+      "index": 117,
+      "matrix_saturation_fraction": 0.014201976358890533,
+      "color_rms": 0.07776650786399841,
+      "detail_rms": 0.031046731397509575,
+      "input_edge_energy": 0.006732904817909002,
+      "output_edge_energy": 0.012238631024956703
+    },
+    {
+      "dataset": "EUVP-s",
+      "index": 136,
+      "matrix_saturation_fraction": 0.01019965298473835,
+      "color_rms": 0.08127237111330032,
+      "detail_rms": 0.017009170725941658,
+      "input_edge_energy": 0.0021058637648820877,
+      "output_edge_energy": 0.003775376360863447
+    },
+    {
+      "dataset": "EUVP-s",
+      "index": 176,
+      "matrix_saturation_fraction": 0.007117942441254854,
+      "color_rms": 0.06079549342393875,
+      "detail_rms": 0.011861755512654781,
+      "input_edge_energy": 0.0014501243131235242,
+      "output_edge_energy": 0.0023240051232278347
+    },
+    {
+      "dataset": "EUVP-s",
+      "index": 97,
+      "matrix_saturation_fraction": 0.03035990335047245,
+      "color_rms": 0.06711683422327042,
+      "detail_rms": 0.024616343900561333,
+      "input_edge_energy": 0.005958030931651592,
+      "output_edge_energy": 0.010206700302660465
+    },
+    {
+      "dataset": "EUVP-s",
+      "index": 83,
+      "matrix_saturation_fraction": 0.009255868382751942,
+      "color_rms": 0.09779305756092072,
+      "detail_rms": 0.01771615631878376,
+      "input_edge_energy": 0.00222413195297122,
+      "output_edge_energy": 0.003953901585191488
+    },
+    {
+      "dataset": "EUVP-s",
+      "index": 158,
+      "matrix_saturation_fraction": 0.009317468851804733,
+      "color_rms": 0.0961943045258522,
+      "detail_rms": 0.015562543645501137,
+      "input_edge_energy": 0.0023856479674577713,
+      "output_edge_energy": 0.003504734020680189
+    },
+    {
+      "dataset": "EUVP-s",
+      "index": 135,
+      "matrix_saturation_fraction": 0.005462646484375,
+      "color_rms": 0.06997362524271011,
+      "detail_rms": 0.013579249382019043,
+      "input_edge_energy": 0.0018117917934432626,
+      "output_edge_energy": 0.002840844914317131
+    },
+    {
+      "dataset": "EUVP-s",
+      "index": 38,
+      "matrix_saturation_fraction": 0.005206072703003883,
+      "color_rms": 0.0916825532913208,
+      "detail_rms": 0.017924178391695023,
+      "input_edge_energy": 0.0025124908424913883,
+      "output_edge_energy": 0.004004561807960272
+    },
+    {
+      "dataset": "EUVP-s",
+      "index": 210,
+      "matrix_saturation_fraction": 0.013175682164728642,
+      "color_rms": 0.07883906364440918,
+      "detail_rms": 0.014453520067036152,
+      "input_edge_energy": 0.0030748345889151096,
+      "output_edge_energy": 0.0045937541872262955
+    },
+    {
+      "dataset": "EUVP-s",
+      "index": 145,
+      "matrix_saturation_fraction": 0.006036829203367233,
+      "color_rms": 0.11811202764511108,
+      "detail_rms": 0.018077952787280083,
+      "input_edge_energy": 0.0022426373325288296,
+      "output_edge_energy": 0.0038741989992558956
+    },
+    {
+      "dataset": "EUVP-s",
+      "index": 85,
+      "matrix_saturation_fraction": 0.023002907633781433,
+      "color_rms": 0.07966910302639008,
+      "detail_rms": 0.01939670741558075,
+      "input_edge_energy": 0.004194738809019327,
+      "output_edge_energy": 0.0063130417838692665
+    },
+    {
+      "dataset": "EUVP-s",
+      "index": 26,
+      "matrix_saturation_fraction": 0.008590132929384708,
+      "color_rms": 0.152870774269104,
+      "detail_rms": 0.01139852125197649,
+      "input_edge_energy": 0.0009680552175268531,
+      "output_edge_energy": 0.0012918193824589252
+    },
+    {
+      "dataset": "EUVP-s",
+      "index": 123,
+      "matrix_saturation_fraction": 0.010421187616884708,
+      "color_rms": 0.08530694991350174,
+      "detail_rms": 0.013690430670976639,
+      "input_edge_energy": 0.0015168758109211922,
+      "output_edge_energy": 0.0024132735561579466
+    },
+    {
+      "dataset": "EUVP-d",
+      "index": 45,
+      "matrix_saturation_fraction": 0.06771115958690643,
+      "color_rms": 0.09230285882949829,
+      "detail_rms": 0.007004850544035435,
+      "input_edge_energy": 0.0034494642168283463,
+      "output_edge_energy": 0.003644025418907404
+    },
+    {
+      "dataset": "EUVP-d",
+      "index": 547,
+      "matrix_saturation_fraction": 0.09051287919282913,
+      "color_rms": 0.17952962219715118,
+      "detail_rms": 0.011299200356006622,
+      "input_edge_energy": 0.004416771233081818,
+      "output_edge_energy": 0.004905706737190485
+    },
+    {
+      "dataset": "EUVP-d",
+      "index": 390,
+      "matrix_saturation_fraction": 0.0620897077023983,
+      "color_rms": 0.10472042858600616,
+      "detail_rms": 0.0058946674689650536,
+      "input_edge_energy": 0.0032641056459397078,
+      "output_edge_energy": 0.003416121006011963
+    },
+    {
+      "dataset": "EUVP-d",
+      "index": 404,
+      "matrix_saturation_fraction": 0.08402280509471893,
+      "color_rms": 0.16378967463970184,
+      "detail_rms": 0.007709617260843515,
+      "input_edge_energy": 0.0036614718846976757,
+      "output_edge_energy": 0.004010489210486412
+    },
+    {
+      "dataset": "EUVP-d",
+      "index": 502,
+      "matrix_saturation_fraction": 0.06890643388032913,
+      "color_rms": 0.07702766358852386,
+      "detail_rms": 0.007452966645359993,
+      "input_edge_energy": 0.004011517856270075,
+      "output_edge_energy": 0.004087258130311966
+    },
+    {
+      "dataset": "EUVP-d",
+      "index": 269,
+      "matrix_saturation_fraction": 0.0908016636967659,
+      "color_rms": 0.19369104504585266,
+      "detail_rms": 0.008630077354609966,
+      "input_edge_energy": 0.0217997208237648,
+      "output_edge_energy": 0.021680982783436775
+    },
+    {
+      "dataset": "EUVP-d",
+      "index": 242,
+      "matrix_saturation_fraction": 0.08607257157564163,
+      "color_rms": 0.1507844626903534,
+      "detail_rms": 0.007936916314065456,
+      "input_edge_energy": 0.01752818375825882,
+      "output_edge_energy": 0.017743300646543503
+    },
+    {
+      "dataset": "EUVP-d",
+      "index": 49,
+      "matrix_saturation_fraction": 0.04388823360204697,
+      "color_rms": 0.06064184755086899,
+      "detail_rms": 0.004046394489705563,
+      "input_edge_energy": 0.005827575922012329,
+      "output_edge_energy": 0.006012236699461937
+    },
+    {
+      "dataset": "EUVP-d",
+      "index": 46,
+      "matrix_saturation_fraction": 0.0916493758559227,
+      "color_rms": 0.19619904458522797,
+      "detail_rms": 0.007825425826013088,
+      "input_edge_energy": 0.009042567573487759,
+      "output_edge_energy": 0.009066491387784481
+    },
+    {
+      "dataset": "EUVP-d",
+      "index": 382,
+      "matrix_saturation_fraction": 0.071485735476017,
+      "color_rms": 0.13243740797042847,
+      "detail_rms": 0.009098904207348824,
+      "input_edge_energy": 0.019272975623607635,
+      "output_edge_energy": 0.019556203857064247
+    },
+    {
+      "dataset": "EUVP-d",
+      "index": 449,
+      "matrix_saturation_fraction": 0.025557907298207283,
+      "color_rms": 0.1293828934431076,
+      "detail_rms": 0.003992866259068251,
+      "input_edge_energy": 0.003699288237839937,
+      "output_edge_energy": 0.0036962961312383413
+    },
+    {
+      "dataset": "EUVP-d",
+      "index": 226,
+      "matrix_saturation_fraction": 0.08166108280420303,
+      "color_rms": 0.1534189134836197,
+      "detail_rms": 0.0052374424412846565,
+      "input_edge_energy": 0.0019142208620905876,
+      "output_edge_energy": 0.0020179105922579765
+    },
+    {
+      "dataset": "EUVP-d",
+      "index": 124,
+      "matrix_saturation_fraction": 0.07038314640522003,
+      "color_rms": 0.12420447170734406,
+      "detail_rms": 0.009860815480351448,
+      "input_edge_energy": 0.013000205159187317,
+      "output_edge_energy": 0.013459763489663601
+    },
+    {
+      "dataset": "EUVP-d",
+      "index": 274,
+      "matrix_saturation_fraction": 0.06252995133399963,
+      "color_rms": 0.11209432780742645,
+      "detail_rms": 0.018913310021162033,
+      "input_edge_energy": 0.008844302967190742,
+      "output_edge_energy": 0.010315090417861938
+    },
+    {
+      "dataset": "EUVP-d",
+      "index": 517,
+      "matrix_saturation_fraction": 0.05671296268701553,
+      "color_rms": 0.11126070469617844,
+      "detail_rms": 0.008194205351173878,
+      "input_edge_energy": 0.030761342495679855,
+      "output_edge_energy": 0.031177327036857605
+    },
+    {
+      "dataset": "EUVP-d",
+      "index": 278,
+      "matrix_saturation_fraction": 0.07586444169282913,
+      "color_rms": 0.14327296614646912,
+      "detail_rms": 0.008906686678528786,
+      "input_edge_energy": 0.014674868434667587,
+      "output_edge_energy": 0.015102002769708633
+    },
+    {
+      "dataset": "EUVP-d",
+      "index": 200,
+      "matrix_saturation_fraction": 0.0671183243393898,
+      "color_rms": 0.11908614635467529,
+      "detail_rms": 0.004643517546355724,
+      "input_edge_energy": 0.0027932925149798393,
+      "output_edge_energy": 0.0028899586759507656
+    },
+    {
+      "dataset": "EUVP-d",
+      "index": 106,
+      "matrix_saturation_fraction": 0.07778535038232803,
+      "color_rms": 0.16698749363422394,
+      "detail_rms": 0.02103118970990181,
+      "input_edge_energy": 0.01386907510459423,
+      "output_edge_energy": 0.015321471728384495
+    },
+    {
+      "dataset": "EUVP-d",
+      "index": 450,
+      "matrix_saturation_fraction": 0.0581732876598835,
+      "color_rms": 0.10426792502403259,
+      "detail_rms": 0.0055321017280220985,
+      "input_edge_energy": 0.0033567636273801327,
+      "output_edge_energy": 0.0034347493201494217
+    },
+    {
+      "dataset": "EUVP-d",
+      "index": 298,
+      "matrix_saturation_fraction": 0.09264345467090607,
+      "color_rms": 0.2331182360649109,
+      "detail_rms": 0.013369690626859665,
+      "input_edge_energy": 0.03507985174655914,
+      "output_edge_energy": 0.03479922190308571
+    },
+    {
+      "dataset": "EUVP-d",
+      "index": 350,
+      "matrix_saturation_fraction": 0.07655899971723557,
+      "color_rms": 0.13260065019130707,
+      "detail_rms": 0.006827325094491243,
+      "input_edge_energy": 0.0047549232840538025,
+      "output_edge_energy": 0.0049814824014902115
+    },
+    {
+      "dataset": "EUVP-d",
+      "index": 545,
+      "matrix_saturation_fraction": 0.08392616361379623,
+      "color_rms": 0.16584362089633942,
+      "detail_rms": 0.009127240628004074,
+      "input_edge_energy": 0.009955601766705513,
+      "output_edge_energy": 0.010120583698153496
+    },
+    {
+      "dataset": "EUVP-d",
+      "index": 247,
+      "matrix_saturation_fraction": 0.06963715702295303,
+      "color_rms": 0.1365523785352707,
+      "detail_rms": 0.007470364216715097,
+      "input_edge_energy": 0.006895062979310751,
+      "output_edge_energy": 0.007213051896542311
+    },
+    {
+      "dataset": "EUVP-d",
+      "index": 229,
+      "matrix_saturation_fraction": 0.0821516290307045,
+      "color_rms": 0.1590093970298767,
+      "detail_rms": 0.008741476573050022,
+      "input_edge_energy": 0.02544819563627243,
+      "output_edge_energy": 0.02488921955227852
+    },
+    {
+      "dataset": "EUVP-d",
+      "index": 419,
+      "matrix_saturation_fraction": 0.05742334574460983,
+      "color_rms": 0.092192642390728,
+      "detail_rms": 0.009530064649879932,
+      "input_edge_energy": 0.00476650707423687,
+      "output_edge_energy": 0.00489019975066185
+    },
+    {
+      "dataset": "EUVP-d",
+      "index": 366,
+      "matrix_saturation_fraction": 0.0739763081073761,
+      "color_rms": 0.1355632245540619,
+      "detail_rms": 0.018743980675935745,
+      "input_edge_energy": 0.012632356956601143,
+      "output_edge_energy": 0.013799550011754036
+    },
+    {
+      "dataset": "EUVP-d",
+      "index": 98,
+      "matrix_saturation_fraction": 0.0747273787856102,
+      "color_rms": 0.12985444068908691,
+      "detail_rms": 0.010456036776304245,
+      "input_edge_energy": 0.021999742835760117,
+      "output_edge_energy": 0.02246570959687233
+    },
+    {
+      "dataset": "EUVP-d",
+      "index": 424,
+      "matrix_saturation_fraction": 0.09166406840085983,
+      "color_rms": 0.178666889667511,
+      "detail_rms": 0.008110401220619678,
+      "input_edge_energy": 0.007008371874690056,
+      "output_edge_energy": 0.007191454991698265
+    },
+    {
+      "dataset": "EUVP-d",
+      "index": 402,
+      "matrix_saturation_fraction": 0.07400908321142197,
+      "color_rms": 0.1310999095439911,
+      "detail_rms": 0.005410399287939072,
+      "input_edge_energy": 0.03435947373509407,
+      "output_edge_energy": 0.034373193979263306
+    },
+    {
+      "dataset": "EUVP-d",
+      "index": 219,
+      "matrix_saturation_fraction": 0.10241303592920303,
+      "color_rms": 0.23640276491641998,
+      "detail_rms": 0.013184665702283382,
+      "input_edge_energy": 0.00384211796335876,
+      "output_edge_energy": 0.004232700914144516
+    },
+    {
+      "dataset": "EUVP-d",
+      "index": 68,
+      "matrix_saturation_fraction": 0.09137528389692307,
+      "color_rms": 0.1886456161737442,
+      "detail_rms": 0.01061350665986538,
+      "input_edge_energy": 0.049024924635887146,
+      "output_edge_energy": 0.04807581380009651
+    },
+    {
+      "dataset": "EUVP-d",
+      "index": 341,
+      "matrix_saturation_fraction": 0.0668962299823761,
+      "color_rms": 0.11968434602022171,
+      "detail_rms": 0.009339948184788227,
+      "input_edge_energy": 0.0152971800416708,
+      "output_edge_energy": 0.01566711813211441
+    }
+  ]
+}

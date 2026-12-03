@@ -1,0 +1,30 @@
+{
+  "scope": "32 validation images/source, seed42, known synthetic geometry. Old dedicated P4, not the new joint candidate.",
+  "shift_repeatability": {
+    "UIEB": {
+      "raw": 0.9723070253208863,
+      "P4": 0.8796550717430716,
+      "delta_percentage_points": -9.265195357781476
+    },
+    "LSUI": {
+      "raw": 0.9622111296760021,
+      "P4": 0.8689501658002687,
+      "delta_percentage_points": -9.326096387573335
+    },
+    "UFO": {
+      "raw": 0.9646097021449572,
+      "P4": 0.8448642650050487,
+      "delta_percentage_points": -11.974543713990847
+    },
+    "EUVP-s": {
+      "raw": 0.9655234921708722,
+      "P4": 0.8425037559746682,
+      "delta_percentage_points": -12.301973619620398
+    },
+    "EUVP-d": {
+      "raw": 0.9781974957393738,
+      "P4": 0.9026798223098973,
+      "delta_percentage_points": -7.551767342947646
+    }
+  }
+}

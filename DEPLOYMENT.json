@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-03",
+  "server": "school-gpu2",
+  "directory": "/home/user/orm_joint_v4_20261203",
+  "gpu": 0,
+  "environment": "/home/user/Conda/CDF_FFT",
+  "training_core_commit": "d7792aa7482b5889334f235fc87cda3511985d2a",
+  "github_branch": "codex/orm-v4-joint",
+  "training_command": "sh run_server.sh",
+  "detector_command": "python research_tools/detection_components.py",
+  "detector_device": "cpu",
+  "data_project": "/home/user/orm_uie_v31_20261203",
+  "resource_hashes": {
+    "wheelhouse/pycocotools-2.0.7-cp38-cp38-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": "66864bec8b30d47faa946bb55c8e8d6b7acb9fba0c17ff6aaa37abd78cda962a",
+    "wheelhouse/ultralytics-8.3.237-py3-none-any.whl": "6ed311a22b8c4b4c64163f44716249d522d9078a7f5c7d6e669eab9601689f7b",
+    "wheelhouse/ultralytics_thop-2.0.18-py3-none-any.whl": "2bb44851ad224b116c3995b02dd5e474a5ccf00acf237fe0edb9e1506ede04ec"
+  },
+  "state": "J0 formal training and P4 DUO validation running; J1-J3 queued; no final model result yet"
+}
