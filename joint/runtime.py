@@ -30,4 +30,4 @@ def save(path,value):
 
 def provenance():
     files=list((ROOT/'joint').glob('*.py'))+[ROOT/'original_model.py',ROOT/'original_loss.py',ROOT/'fidelity_metrics.py',ROOT/'configs/protocol.json',ROOT/'manifests/audit.json',ROOT/'manifests/data_identity.json']
-    return {str(path.relative_to(ROOT)):sha(path) for path in sorted(files)}
+    return {path.relative_to(ROOT).as_posix():sha(path) for path in sorted(files)}
