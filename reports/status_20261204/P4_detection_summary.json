@@ -1,0 +1,31 @@
+{
+  "mean": {
+    "raw_direct": {
+      "coco_map5095": 0.6232375717715347,
+      "coco_map50": 0.8267420285840742
+    },
+    "raw_encoded": {
+      "coco_map5095": 0.6230637971295372,
+      "coco_map50": 0.8263487159043541
+    },
+    "color": {
+      "coco_map5095": 0.4784613300991308,
+      "coco_map50": 0.6790710877597345
+    },
+    "detail": {
+      "coco_map5095": 0.57555139372694,
+      "coco_map50": 0.7962433602010572
+    },
+    "full": {
+      "coco_map5095": 0.5072011982172085,
+      "coco_map50": 0.7172046348992449
+    }
+  },
+  "images": 1001,
+  "smoke": false,
+  "enhancement_sha256": "cdb461b9233ee7cdbd0683bdb8913f9a8504498f0d5e2c0837f0fef042659b9d",
+  "detector_sha256": "4fcaf37459967168ff869c3dc8b4a3f36d19df1ca3c4c4d14f698d9809a88f6b",
+  "manifest_sha256": "8950a88593bb545f2312d653ba7572db9bd6468a2f5a825074ac401d6e8f7766",
+  "identity_rgb_mae": 0.0004072567228602423,
+  "protocol": "DUO validation only. Frozen v8n raw-trained, native ORM FP32, RGB round then JPEG95/subsampling0 for all encoded methods, BGR array, identical detector640 letterbox/conf0.001/IoU0.7/maxDet300; COCO maxDets100. Raw_direct skips recompression. C/D mask is diagnostic, not retrained mechanism ablation."
+}

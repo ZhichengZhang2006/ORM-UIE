@@ -1,0 +1,284 @@
+{
+  "gates": {
+    "J1": {
+      "passed": false,
+      "macro_delta": -0.28983031655200486,
+      "dataset_delta": {
+        "UIEB": -0.5486285606127126,
+        "LSUI": -0.25552227244657644,
+        "UFO": -0.2749305955515595,
+        "EUVP-s": -0.1943744169462711,
+        "EUVP-d": 0.0338947417519293
+      }
+    },
+    "J2": {
+      "passed": false,
+      "macro_delta": -0.13672853324988887,
+      "dataset_delta": {
+        "UIEB": 0.05010479487729924,
+        "LSUI": -0.26747373917523376,
+        "UFO": -0.25761658393296827,
+        "EUVP-s": -0.2342900354927835,
+        "EUVP-d": 0.09043282595547808
+      }
+    },
+    "J3": {
+      "passed": false,
+      "macro_delta": -0.36459253928659363,
+      "dataset_delta": {
+        "UIEB": -0.43857196207796534,
+        "LSUI": -0.4785842312083517,
+        "UFO": -0.32613949487673466,
+        "EUVP-s": -0.422916989807689,
+        "EUVP-d": -0.007231948158956669
+      }
+    }
+  },
+  "validation_reviews": {
+    "J1": {
+      "passed": false,
+      "paired": {
+        "UIEB": {
+          "median": -0.046478271484375,
+          "fraction_above_002": 0.4943820224719101,
+          "fraction_degraded": 0.5056179775280899,
+          "q10": -4.521913146972656,
+          "worst10_mean": -6.518802642822266
+        },
+        "LSUI": {
+          "median": -0.06420326232910156,
+          "fraction_above_002": 0.44941176470588234,
+          "fraction_degraded": 0.5388235294117647,
+          "q10": -2.6403778076171873,
+          "worst10_mean": -4.45446821700695
+        },
+        "UFO": {
+          "median": 0.025216102600097656,
+          "fraction_above_002": 0.5067114093959731,
+          "fraction_degraded": 0.4664429530201342,
+          "q10": -1.1540849685668946,
+          "worst10_mean": -4.323442554473877
+        },
+        "EUVP-s": {
+          "median": -0.03888893127441406,
+          "fraction_above_002": 0.44036697247706424,
+          "fraction_degraded": 0.5412844036697247,
+          "q10": -1.1300542831420899,
+          "worst10_mean": -2.8822331862016157
+        },
+        "EUVP-d": {
+          "median": 0.04432106018066406,
+          "fraction_above_002": 0.5290909090909091,
+          "fraction_degraded": 0.4581818181818182,
+          "q10": -0.7971029281616211,
+          "worst10_mean": -1.530173162980513
+        }
+      },
+      "stability_ratios": {
+        "UIEB": {
+          "output_mae_border16": 0.8489206334508,
+          "output_mae_border32": 0.8474146575135689,
+          "color_rms": 0.9521708110673599,
+          "detail_rms": 1.002082740957887,
+          "output_edge_energy": 1.027347750837906
+        },
+        "LSUI": {
+          "output_mae_border16": 0.9453374500033019,
+          "output_mae_border32": 0.9485984507234823,
+          "color_rms": 1.0079966262400708,
+          "detail_rms": 1.036386935399533,
+          "output_edge_energy": 1.0429839815512771
+        },
+        "UFO": {
+          "output_mae_border16": 0.875168799103113,
+          "output_mae_border32": 0.8816148124633516,
+          "color_rms": 0.9837783380864088,
+          "detail_rms": 1.0213041527371118,
+          "output_edge_energy": 1.0161793070047869
+        },
+        "EUVP-s": {
+          "output_mae_border16": 0.8996450704812408,
+          "output_mae_border32": 0.9015194897521469,
+          "color_rms": 1.0273106328099209,
+          "detail_rms": 1.0186172880267013,
+          "output_edge_energy": 1.0045757899299168
+        },
+        "EUVP-d": {
+          "output_mae_border16": 0.8383810967277118,
+          "output_mae_border32": 0.8344512405088813,
+          "color_rms": 0.9595124287024847,
+          "detail_rms": 1.0215397599951772,
+          "output_edge_energy": 1.0235713757089755
+        }
+      },
+      "coverage_ok": false,
+      "energy_ok": true,
+      "eq_ok": true,
+      "scope": "Validation-only automatic screening, not proof of perceptual or task benefit."
+    },
+    "J2": {
+      "passed": false,
+      "paired": {
+        "UIEB": {
+          "median": -0.0562591552734375,
+          "fraction_above_002": 0.47191011235955055,
+          "fraction_degraded": 0.5280898876404494,
+          "q10": -2.530995178222656,
+          "worst10_mean": -3.4742043813069663
+        },
+        "LSUI": {
+          "median": -0.30693817138671875,
+          "fraction_above_002": 0.36705882352941177,
+          "fraction_degraded": 0.6258823529411764,
+          "q10": -2.4532081604003904,
+          "worst10_mean": -4.317381747933322
+        },
+        "UFO": {
+          "median": -0.357757568359375,
+          "fraction_above_002": 0.24496644295302014,
+          "fraction_degraded": 0.7449664429530202,
+          "q10": -1.239036750793457,
+          "worst10_mean": -2.3552507082621257
+        },
+        "EUVP-s": {
+          "median": -0.3750791549682617,
+          "fraction_above_002": 0.2889908256880734,
+          "fraction_degraded": 0.7018348623853211,
+          "q10": -1.1789194107055665,
+          "worst10_mean": -2.2564172744750977
+        },
+        "EUVP-d": {
+          "median": 0.028717041015625,
+          "fraction_above_002": 0.5072727272727273,
+          "fraction_degraded": 0.4781818181818182,
+          "q10": -0.6627697944641113,
+          "worst10_mean": -1.151149507002397
+        }
+      },
+      "stability_ratios": {
+        "UIEB": {
+          "output_mae_border16": 0.3495250748302799,
+          "output_mae_border32": 0.34541456108015933,
+          "color_rms": 0.9366533778426734,
+          "detail_rms": 0.8136808868322829,
+          "output_edge_energy": 0.8915581966620155
+        },
+        "LSUI": {
+          "output_mae_border16": 0.2518503232402103,
+          "output_mae_border32": 0.24503459728090696,
+          "color_rms": 0.9778529729199081,
+          "detail_rms": 0.6581725830433685,
+          "output_edge_energy": 0.8493096226535582
+        },
+        "UFO": {
+          "output_mae_border16": 0.12958490956579422,
+          "output_mae_border32": 0.12249369049855531,
+          "color_rms": 0.9637530153718027,
+          "detail_rms": 0.47286110637755674,
+          "output_edge_energy": 0.777743238453644
+        },
+        "EUVP-s": {
+          "output_mae_border16": 0.16110126729834548,
+          "output_mae_border32": 0.1539673257354068,
+          "color_rms": 0.9746539781669942,
+          "detail_rms": 0.5444468214093408,
+          "output_edge_energy": 0.8156781540185921
+        },
+        "EUVP-d": {
+          "output_mae_border16": 0.17770155775907764,
+          "output_mae_border32": 0.1697055376046945,
+          "color_rms": 0.9785854042728189,
+          "detail_rms": 0.6549441951595014,
+          "output_edge_energy": 1.0240285292056681
+        }
+      },
+      "coverage_ok": false,
+      "energy_ok": false,
+      "eq_ok": true,
+      "scope": "Validation-only automatic screening, not proof of perceptual or task benefit."
+    },
+    "J3": {
+      "passed": false,
+      "paired": {
+        "UIEB": {
+          "median": -0.4018592834472656,
+          "fraction_above_002": 0.4157303370786517,
+          "fraction_degraded": 0.5842696629213483,
+          "q10": -2.8121593475341795,
+          "worst10_mean": -4.5654467476738825
+        },
+        "LSUI": {
+          "median": -0.6082916259765625,
+          "fraction_above_002": 0.2988235294117647,
+          "fraction_degraded": 0.6964705882352941,
+          "q10": -2.1043102264404294,
+          "worst10_mean": -3.4482739470725834
+        },
+        "UFO": {
+          "median": -0.5001897811889648,
+          "fraction_above_002": 0.20469798657718122,
+          "fraction_degraded": 0.7919463087248322,
+          "q10": -1.174886703491211,
+          "worst10_mean": -1.9291884104410808
+        },
+        "EUVP-s": {
+          "median": -0.6069431304931641,
+          "fraction_above_002": 0.21559633027522937,
+          "fraction_degraded": 0.7844036697247706,
+          "q10": -1.3374874114990234,
+          "worst10_mean": -2.505425973372026
+        },
+        "EUVP-d": {
+          "median": -0.04254913330078125,
+          "fraction_above_002": 0.4163636363636364,
+          "fraction_degraded": 0.56,
+          "q10": -0.7376796722412109,
+          "worst10_mean": -1.2969704714688388
+        }
+      },
+      "stability_ratios": {
+        "UIEB": {
+          "output_mae_border16": 0.4441666770666113,
+          "output_mae_border32": 0.4354274401095701,
+          "color_rms": 0.8974379407114471,
+          "detail_rms": 0.5302589337214867,
+          "output_edge_energy": 0.6572208831761853
+        },
+        "LSUI": {
+          "output_mae_border16": 0.31892570492109434,
+          "output_mae_border32": 0.3098836782447777,
+          "color_rms": 0.9656001215733689,
+          "detail_rms": 0.44525602041013046,
+          "output_edge_energy": 0.6988797741910313
+        },
+        "UFO": {
+          "output_mae_border16": 0.151048745600445,
+          "output_mae_border32": 0.13949591155119523,
+          "color_rms": 0.9695313176423613,
+          "detail_rms": 0.25637514436523173,
+          "output_edge_energy": 0.6751185040576975
+        },
+        "EUVP-s": {
+          "output_mae_border16": 0.19931713830502717,
+          "output_mae_border32": 0.1884167721665819,
+          "color_rms": 0.9948057886357478,
+          "detail_rms": 0.31107495223659565,
+          "output_edge_energy": 0.6971612522061609
+        },
+        "EUVP-d": {
+          "output_mae_border16": 0.23616051107392866,
+          "output_mae_border32": 0.22887199859008658,
+          "color_rms": 0.9779617067977914,
+          "detail_rms": 0.12155205252663397,
+          "output_edge_energy": 0.9535775290598
+        }
+      },
+      "coverage_ok": false,
+      "energy_ok": false,
+      "eq_ok": true,
+      "scope": "Validation-only automatic screening, not proof of perceptual or task benefit."
+    }
+  },
+  "selected": null,
+  "note": "Validation-only screening. Stability and tail metrics remain required for a positive research claim."
+}
