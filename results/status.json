@@ -1,9 +1,6 @@
 {
-  "phase": "training",
-  "utc": "2026-12-07T08:49:18.295910+00:00",
+  "phase": "complete",
+  "utc": "2026-12-07T10:11:35.859150+00:00",
   "pid": 473680,
-  "dataset": "LSUI",
-  "seed": 42,
-  "epochs": 96,
-  "stage": "initial"
+  "tests_completed": 5
 }
