@@ -231,9 +231,122 @@ class ORMv5Enhancer(nn.Module):
         return out
 
 
-def build_v5_model(variant: str = "v5_base") -> ORMv5Enhancer:
+class ORMv6Enhancer(nn.Module):
+    """Physics-prior hybrid-resolution multiband optical U-Net."""
+
+    def __init__(
+        self,
+        widths: Tuple[int, int, int, int] = (20, 40, 68, 100),
+        enc_blocks: Tuple[int, int, int, int] = (1, 2, 2, 2),
+        dec_blocks: Tuple[int, int, int] = (2, 2, 2),
+    ):
+        super().__init__()
+        c0, c1, c2, c3 = widths
+        eb0, eb1, eb2, eb3 = enc_blocks
+        db2, db1, db0 = dec_blocks
+
+        # 11-ch physics-guided input: I (3) + min_c (1) + range_c (1) + blur15 (3) + (I - blur15) (3)
+        self.stem = nn.Conv2d(11, c0, 3, padding=1)
+        self.enc0 = nn.Sequential(*[ORMBlock(c0) for _ in range(eb0)])
+        self.ds1 = DepthwiseDownsample(c0, c1)
+        self.enc1 = nn.Sequential(*[ORMBlock(c1) for _ in range(eb1)])
+        self.ds2 = DepthwiseDownsample(c1, c2)
+        self.enc2 = nn.Sequential(*[ORMBlock(c2) for _ in range(eb2)])
+        self.ds3 = DepthwiseDownsample(c2, c3)
+        self.bottleneck = nn.Sequential(
+            *[ORMBlock(c3) for _ in range(eb3)],
+            SpectralContextBlock(c3),
+        )
+
+        self.dec2_merge = nn.Conv2d(c3 + c2, c2, 1)
+        self.dec2 = nn.Sequential(*[ORMBlock(c2) for _ in range(db2)])
+
+        # Explicit full-spectrum optical head at H/4: 3 bias O + 9 M0 + 27 A_1..3
+        self.opt_head = nn.Conv2d(c2, 3 + 9 + 9 * len(STRIDES), 1)
+        nn.init.zeros_(self.opt_head.weight)
+        nn.init.zeros_(self.opt_head.bias)
+
+        self.dec1_merge = nn.Conv2d(c2 + c1, c1, 1)
+        self.dec1 = nn.Sequential(*[ORMBlock(c1) for _ in range(db1)])
+
+        # Full-res skip merge includes dec1 upsampled + enc0 + optical reconstruction Y_opt (3 ch)
+        self.dec0_merge = nn.Conv2d(c1 + c0 + 3, c0, 1)
+        self.dec0 = nn.Sequential(*[ORMBlock(c0) for _ in range(db0)])
+        self.out_head = nn.Conv2d(c0, 3, 3, padding=1)
+        nn.init.zeros_(self.out_head.weight)
+        nn.init.zeros_(self.out_head.bias)
+
+    def _pad_to_8(self, image: torch.Tensor) -> Tuple[torch.Tensor, int, int]:
+        _, _, h, w = image.shape
+        pad_h = (8 - h % 8) % 8
+        pad_w = (8 - w % 8) % 8
+        if pad_h == 0 and pad_w == 0:
+            return image, h, w
+        mode = "reflect" if (h > pad_h and w > pad_w) else "replicate"
+        return F.pad(image, (0, pad_w, 0, pad_h), mode=mode), h, w
+
+    def _physics_input(self, padded: torch.Tensor) -> torch.Tensor:
+        dark = padded.min(dim=1, keepdim=True).values
+        bright = padded.max(dim=1, keepdim=True).values
+        span = bright - dark
+        blur15 = F.avg_pool2d(padded, kernel_size=15, stride=1, padding=7)
+        local_contrast = padded - blur15
+        return torch.cat((padded, dark, span, blur15, local_contrast), dim=1)
+
+    def forward_components(self, image: torch.Tensor):
+        padded, orig_h, orig_w = self._pad_to_8(image)
+        phys_in = self._physics_input(padded)
+
+        f0 = self.enc0(self.stem(phys_in))
+        f1 = self.enc1(self.ds1(f0))
+        f2 = self.enc2(self.ds2(f1))
+        f3 = self.bottleneck(self.ds3(f2))
+
+        d2 = self.dec2(self.dec2_merge(torch.cat((_resize(f3, f2.shape[-2:]), f2), dim=1)))
+        opt_coeff = self.opt_head(d2).float()
+
+        with torch.amp.autocast(device_type=image.device.type, enabled=False):
+            img32 = padded.float()
+            size = img32.shape[-2:]
+            p2 = _resize(F.avg_pool2d(img32, 2), size)
+            p4 = _resize(F.avg_pool2d(img32, 4), size)
+            p8 = _resize(F.avg_pool2d(img32, 8), size)
+            bands = (img32 - p2, p2 - p4, p4 - p8)
+
+            bias = _resize(opt_coeff[:, :3], size)
+            m0 = (MAX_GAIN * _resize(opt_coeff[:, 3:12], size).tanh()).unflatten(1, (3, 3))
+            base_corr = (m0 * p8[:, None]).sum(dim=2)
+
+            detail = torch.zeros_like(img32)
+            for band, weights in zip(bands, opt_coeff[:, 12:].split(9, dim=1)):
+                mat = (MAX_GAIN * _resize(weights, size).tanh()).unflatten(1, (3, 3))
+                detail = detail + (mat * band[:, None]).sum(dim=2)
+
+            y_opt = img32 + base_corr + bias + detail
+
+        d1 = self.dec1(self.dec1_merge(torch.cat((_resize(d2, f1.shape[-2:]), f1), dim=1)))
+        y_opt_feat = y_opt.clamp(-0.5, 1.5).to(d1.dtype)
+        d0 = self.dec0(self.dec0_merge(torch.cat((_resize(d1, f0.shape[-2:]), f0, y_opt_feat), dim=1)))
+        r_fine = self.out_head(d0).float()
+        out = y_opt + r_fine
+
+        return (
+            out[..., :orig_h, :orig_w],
+            (base_corr + bias)[..., :orig_h, :orig_w],
+            detail[..., :orig_h, :orig_w],
+            r_fine[..., :orig_h, :orig_w],
+        )
+
+    def forward(self, image: torch.Tensor) -> torch.Tensor:
+        out, _, _, _ = self.forward_components(image)
+        return out
+
+
+def build_v5_model(variant: str = "v6_pro") -> nn.Module:
     if variant == "v5_base":
         return ORMv5Enhancer(widths=(48, 72, 96), blocks=(2, 2, 2), polish_hidden=16)
     if variant == "v5_wide":
         return ORMv5Enhancer(widths=(52, 80, 104), blocks=(2, 2, 2), polish_hidden=16)
-    raise ValueError(f"Unknown v5 variant: {variant}")
+    if variant == "v6_pro":
+        return ORMv6Enhancer(widths=(20, 40, 68, 100), enc_blocks=(1, 2, 2, 2), dec_blocks=(2, 2, 2))
+    raise ValueError(f"Unknown v5/v6 variant: {variant}")

@@ -94,23 +94,13 @@ class PairedUnderwaterDataset(Dataset):
         inp, tar, name = self._load_pair(idx)
 
         if self.train:
-            # Mild scale jitter on resized datasets (50% full 256x256, 50% crop [0.85, 1.0])
-            if self.resize and random.random() < 0.5:
-                w, h = inp.size
-                scale = random.uniform(0.85, 1.0)
-                cw, ch = max(64, int(round(w * scale))), max(64, int(round(h * scale)))
-                x0 = random.randint(0, w - cw)
-                y0 = random.randint(0, h - ch)
-                inp = inp.crop((x0, y0, x0 + cw, y0 + ch)).resize((self.size, self.size), Image.BILINEAR)
-                tar = tar.crop((x0, y0, x0 + cw, y0 + ch)).resize((self.size, self.size), Image.BILINEAR)
-
             if random.random() < 0.5:
                 inp = ImageOps.mirror(inp)
                 tar = ImageOps.mirror(tar)
             if random.random() < 0.5:
                 inp = ImageOps.flip(inp)
                 tar = ImageOps.flip(tar)
-            # Only apply 90/270 rotation when square (avoid swapping WxH on 320x240 UFO)
+            # Only apply 90/270 rotation when square (avoid swapping WxH on 320x240 UFO/EUVP-s)
             if inp.size[0] == inp.size[1]:
                 k = random.randint(0, 3)
                 if k > 0:
