@@ -1,10 +1,38 @@
-# Multiband-UIE v3.0-dev
+# Multiband v3.0-dev｜独立的几何稳定性研发线
 
-此分支从 ORM-UIE 的历史 `v2.0.0` 分支建立。五套既有权重以 V2 表格中的 SHA-256 核对。历史训练源码与远端冻结版本的对应关系仍以快照口径登记。 [V2 快照清单](V2_SNAPSHOT.json)
+该分支从 v2.0 冻结基线分出，与正式 v3.0 的 P0–P4 保真续训分别归档。冻结诊断使用已核验的 A0/A1 权重，测试颜色和细节强度、1–8 像素位移、参考引导的二维约束拟合及 DUO 检测。R0–R4 从头训练并匹配数据顺序、两视图监督与步数。
 
-D 阶段使用 UIEB、LSUI 和 DUO 已有验证划分，记录九宫格的颜色与细节修正强度、一至八像素位移响应，以及参考图驱动的二维盒约束拟合。DUO 使用固定原图 YOLOv8n，在新验证诊断上计算 COCO AP 与 APsmall。SIFT 区分先位移再增强和先增强再位移，复现口径见源码。
+| 组别 | 模块 |
+|---|---|
+| R0 | 原池化差分频带与原增强目标 |
+| R1 | 改用非降采样 RGB 频带 |
+| R2 | R0 加平移一致性 |
+| R3 | R1 加平移一致性 |
+| R4 | R0 的 H/4 局部支路加一个同宽 ConvBlock，增加 4,928 参数 |
 
-R 阶段在 UIEB 从头训练 R0、R1、R2。R0 复用 V2 频带及损失，R1 改为非降采样 RGB 频带，R2 增加位移一致性。各组用相同数据顺序与两视图监督，固定 64×ceil(N/8) 个更新。若单改动达到质量或几何门槛，再执行 R3。R 阶段的阈值和证据保存在 `ui_eb_decision.json`。SSIM、ΔE00、SIFT 的容差分别固定为 0.001、0.10、0.01，正确匹配数至少为 R0 的 95%。几何指标覆盖原位移和 32 像素裁边口径，候选决策使用裁边后的平均误差。独立测试、门控、任务微调和多种子实验依据阶段结果决定。
+### 已完成的逐库验证
 
-代码位于 `multiband_v3/`。服务器运行目录为 `/home/user/multiband_v3_20261202/`，使用 CDF_FFT。大文件保存在服务器，仓库保留配置、核验清单、代码、数值汇总和报告。运行顺序由 [run_mb3.sh](run_mb3.sh) 执行。
+以下为各组按验证 PSNR 选出的检查点在其验证集上的逐图均值。最佳步数、色差、裁边位移误差和 SIFT 重复率见 CSV。
 
+| 数据集 | 组别 | 更新步数 | PSNR（dB） | SSIM |
+|---|---|---:|---:|---:|
+| UIEB | R0 | 5,696 | 23.6879 | .90871 |
+| UIEB | R1 | 5,696 | 23.6482 | .90762 |
+| UIEB | R2 | 5,696 | 23.7248 | .90699 |
+| UIEB | R3 | 5,696 | 23.5658 | .90741 |
+| UIEB | R4 | 5,696 | 23.5749 | .90854 |
+| LSUI | R0 | 27,136 | 28.9361 | .92627 |
+| LSUI | R2 | 27,136 | 28.3192 | .92037 |
+| EUVP-d | R0 | 35,328 | 22.6698 | .91367 |
+| EUVP-d | R2 | 35,328 | 22.6514 | .91313 |
+
+UIEB 的 R2 裁边位移误差比 R0 下降 40.9%，进入扩大验证阶段。UIEB 的 R1–R3 均未达到质量门槛，LSUI 的 R2 PSNR 也低于 R0。九组完成及十八份检查点的版本和哈希记录已归档。冻结 DUO 强度网格的原图 mAP50:95 为 62.39%，各增强条件见 CSV。独立正式测试和多种子结果尚无记录。
+
+### 入口及环境
+
+代码在 [multiband_v3](multiband_v3/)，含模型、训练、选模、图像诊断和冻结检测。原队列使用 school-gpu、CDF_FFT，工作目录为 /home/user/multiband_v3_20261202。
+
+- [主队列](run_mb3.sh)、[历史 R4 运行脚本](run_r4.sh)、[R4 协议](R4_PROTOCOL.md)、[指标校验脚本](mb3_verify.py)。重跑需配置目录、原始验证数据、冻结权重和清单。
+- [逐库开发结果](reports/multiband_v3/development_quality.csv)、[晋级决策](reports/multiband_v3/ui_eb_decision.json)、[检查点与源码哈希](reports/multiband_v3/verification.json)。
+- [强度网格](reports/multiband_v3/D1_strength_grid.csv)、[位移诊断](reports/multiband_v3/D2_shift_profile.csv)、[约束拟合](reports/multiband_v3/D3_box_fit.csv)、[DUO 网格](reports/multiband_v3/D1_duo_strength_grid.csv)、[A100 效率测量](reports/multiband_v3/efficiency.json)。
+- [原始运行记录](reports/multiband_v3/DEPLOYMENT.md) 和 [全项目版本导航](https://github.com/ZhichengZhang2006/ORM-UIE#版本导航)。

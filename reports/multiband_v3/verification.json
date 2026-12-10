@@ -1,0 +1,142 @@
+{
+  "complete_count": 9,
+  "weights_verified": 18,
+  "historical_weights_verified": 5,
+  "runs": {
+    "UIEB/R0": {
+      "git_commit": "4ec0ba413aff956854bf2192b06a0ee99ee1bf9e",
+      "config_sha256": "affc888646c7ec92b7346442f37c4da81ae18f17105163099c498e9902ef957f",
+      "manifest_sha256": {
+        "train": "79a59aa1ec8efb18837d2bb1bda5c2d4a4ac92af78f7e2890b7e19e9ebf7d695",
+        "val": "97527c266890aa8715309a7cb723d2aa6ab4b0be1abc437fe9bb9af2bb1cdef6"
+      },
+      "run_id": "MB3-R0-UIEB-s42-20261201T201134Z-g4ec0ba41-caffc8886",
+      "updates": 5696,
+      "best_step": 5600,
+      "best_sha256": "814c6f6855591b1f1fe6f26487bf8d8e0d81022527a0531592ab7d73c0d79203",
+      "last_sha256": "ed24bb005f8d57e9eace8178f5b787906aa296fbc8145dd4689176d08a22781c",
+      "per_image_sha256": "3b27772adc52eded0a4dc203aeab0e8baaba29f11cc24a63380dfd92c353b131",
+      "validation_count": 89
+    },
+    "UIEB/R1": {
+      "git_commit": "4ec0ba413aff956854bf2192b06a0ee99ee1bf9e",
+      "config_sha256": "87a7af5a7723c4f86051abcb182a9ee738f600e5ee02ea5d5abcd200ad34329a",
+      "manifest_sha256": {
+        "train": "79a59aa1ec8efb18837d2bb1bda5c2d4a4ac92af78f7e2890b7e19e9ebf7d695",
+        "val": "97527c266890aa8715309a7cb723d2aa6ab4b0be1abc437fe9bb9af2bb1cdef6"
+      },
+      "run_id": "MB3-R1-UIEB-s42-20261201T201523Z-g4ec0ba41-c87a7af5a",
+      "updates": 5696,
+      "best_step": 5600,
+      "best_sha256": "8d490f9810d78b2e1002764029f0b133abf249fd4c04f95edb69fae88e0129d5",
+      "last_sha256": "8d354c321b4124a7e0038ef7a93c52e87262f6fc7452b186886a32fc0f68c5df",
+      "per_image_sha256": "32bb2896b9b83df63cabfb2b1ab296f3c90f4ebfdce515b48ca8b1c0e6711cbb",
+      "validation_count": 89
+    },
+    "UIEB/R2": {
+      "git_commit": "4ec0ba413aff956854bf2192b06a0ee99ee1bf9e",
+      "config_sha256": "79f43a0a548bd1311652c963e6e2b6814acedce5e732bd5fb6b684ed4e8c3ba3",
+      "manifest_sha256": {
+        "train": "79a59aa1ec8efb18837d2bb1bda5c2d4a4ac92af78f7e2890b7e19e9ebf7d695",
+        "val": "97527c266890aa8715309a7cb723d2aa6ab4b0be1abc437fe9bb9af2bb1cdef6"
+      },
+      "run_id": "MB3-R2-UIEB-s42-20261201T201920Z-g4ec0ba41-c79f43a0a",
+      "updates": 5696,
+      "best_step": 5600,
+      "best_sha256": "1746c1f9d2eff13111b61fd746b3f463c3ae2873e522761b8c7dfa3f7be1268d",
+      "last_sha256": "986f2cfa98c3cc9075cdc2be62b70a3a90885f681167f5a534b48e48d108494b",
+      "per_image_sha256": "2230c8256edeaf943b3e9a52b404917f4c92c1a817e6f0e5d33731b33b1a727a",
+      "validation_count": 89
+    },
+    "UIEB/R3": {
+      "git_commit": "4ec0ba413aff956854bf2192b06a0ee99ee1bf9e",
+      "config_sha256": "647e4c4a38d700a2118d0f734d796d345661421b1181fc1e6b3b74614e6ded0f",
+      "manifest_sha256": {
+        "train": "79a59aa1ec8efb18837d2bb1bda5c2d4a4ac92af78f7e2890b7e19e9ebf7d695",
+        "val": "97527c266890aa8715309a7cb723d2aa6ab4b0be1abc437fe9bb9af2bb1cdef6"
+      },
+      "run_id": "MB3-R3-UIEB-s42-20261201T202306Z-g4ec0ba41-c647e4c4a",
+      "updates": 5696,
+      "best_step": 5600,
+      "best_sha256": "80f256496d522fff0ae10ac2f3099bc55416230f39bf1fcc335cc03e6566c032",
+      "last_sha256": "85e1396d6952daaa7ff3ceaa8a71d97fc52f1654e04dc4a0e53c5a329e168ccc",
+      "per_image_sha256": "5cac0dcb51ec75a839ed93e284cb89526d5e2e495faae85b2b9a6a6b60fc4c35",
+      "validation_count": 89
+    },
+    "UIEB/R4": {
+      "git_commit": "900b6db564df20e211393a966f14fa97e5d83967",
+      "config_sha256": "5d49b8b725d9ad352d91e5c9c9d85600210ae514555979463698802cb71d6bbc",
+      "manifest_sha256": {
+        "train": "79a59aa1ec8efb18837d2bb1bda5c2d4a4ac92af78f7e2890b7e19e9ebf7d695",
+        "val": "97527c266890aa8715309a7cb723d2aa6ab4b0be1abc437fe9bb9af2bb1cdef6"
+      },
+      "run_id": "MB3-R4-UIEB-s42-20261202T015341Z-g900b6db5-c5d49b8b7",
+      "updates": 5696,
+      "best_step": 4400,
+      "best_sha256": "041756ee963814c7e52b7e31b0997e850b42fb582ba4a34d7b78b6b7b5d674d8",
+      "last_sha256": "00fb1de2a64c3968978f803246df23b6a8a9830d332e52ae6d59506a051bed6c",
+      "per_image_sha256": "a45cc36c1a04370f9bddf4bb98feaee938f6439ce6baad409c2894db6587013c",
+      "validation_count": 89
+    },
+    "LSUI/R0": {
+      "git_commit": "4ec0ba413aff956854bf2192b06a0ee99ee1bf9e",
+      "config_sha256": "0d61fbb97b246f55b3c0437694392c68fe06cb982ca81eecb582d929fbada7e1",
+      "manifest_sha256": {
+        "train": "fc2b18fbd3274013d94d5ba09e84d2d35f71b2f05cd1e8ebd0bd7d3bd516af3e",
+        "val": "26e97a0c911850d1677eb005ed1ecb17b645d2bd894525237d5213f82f6c94ac"
+      },
+      "run_id": "MB3-R0-LSUI-s42-20261201T202751Z-g4ec0ba41-c0d61fbb9",
+      "updates": 27136,
+      "best_step": 25600,
+      "best_sha256": "331a2472ee3c654c2ddf76775a5b6ecdcd6abe9c5fe580fda538d3838692f7e8",
+      "last_sha256": "337c1861b05f3450f20f132c0e7aa840b43784f7d191847d2cd1f7f10d0fc321",
+      "per_image_sha256": "e2afb6cca4102efd821b6fdbf641fbfa6fc69e2828c6fc1af9098300dd17b391",
+      "validation_count": 425
+    },
+    "LSUI/R2": {
+      "git_commit": "4ec0ba413aff956854bf2192b06a0ee99ee1bf9e",
+      "config_sha256": "d313d993a855cfce8c3ea5a72f72fe7a40fcc076a724f24c836966dd56a6b6d6",
+      "manifest_sha256": {
+        "train": "fc2b18fbd3274013d94d5ba09e84d2d35f71b2f05cd1e8ebd0bd7d3bd516af3e",
+        "val": "26e97a0c911850d1677eb005ed1ecb17b645d2bd894525237d5213f82f6c94ac"
+      },
+      "run_id": "MB3-R2-LSUI-s42-20261201T204609Z-g4ec0ba41-cd313d993",
+      "updates": 27136,
+      "best_step": 26000,
+      "best_sha256": "80a267cce71177c2f0488dc5e32b6767a8ec732d94f24098fd6f2d11093a6623",
+      "last_sha256": "01492eefd026103928ef6450b2f0448f3b2524cde2e71b75e222fc407f1e6f93",
+      "per_image_sha256": "a130157d62fc3bf4113164ebf142ae025185e11dd277632c02a742c2028846eb",
+      "validation_count": 425
+    },
+    "EUVP-d/R0": {
+      "git_commit": "4ec0ba413aff956854bf2192b06a0ee99ee1bf9e",
+      "config_sha256": "ab2fcd9390769c2b94816eca2c19950a737b572c4babbb2e2d10affec4864a3f",
+      "manifest_sha256": {
+        "train": "d021985d92d203f4150a55276c594902d860f1ae0794754b518bc962e2e7db52",
+        "val": "5b8d82077451750e2f73e4b1c56585be30e165edca18d65557c116b00fba62f8"
+      },
+      "run_id": "MB3-R0-EUVP-d-s42-20261201T210552Z-g4ec0ba41-cab2fcd93",
+      "updates": 35328,
+      "best_step": 32400,
+      "best_sha256": "4c1bd9cfd2200a4a73fab4b8f93a56f5c27504b8ffb6a0e16340cb7c3ba09990",
+      "last_sha256": "97647b6c5d46721a1625496fa9c0385d53643cdac0f90f9f24867febcf92e39d",
+      "per_image_sha256": "4bf1f05363c448c1ee6fbff4c1660bdee422248e55de3b3fb549747dcf41efe9",
+      "validation_count": 550
+    },
+    "EUVP-d/R2": {
+      "git_commit": "4ec0ba413aff956854bf2192b06a0ee99ee1bf9e",
+      "config_sha256": "7f0f8a5ff8dba53751cf3e37ee1c5bb075c85e6dda18e26384f3bd48381c1b83",
+      "manifest_sha256": {
+        "train": "d021985d92d203f4150a55276c594902d860f1ae0794754b518bc962e2e7db52",
+        "val": "5b8d82077451750e2f73e4b1c56585be30e165edca18d65557c116b00fba62f8"
+      },
+      "run_id": "MB3-R2-EUVP-d-s42-20261201T212951Z-g4ec0ba41-c7f0f8a5f",
+      "updates": 35328,
+      "best_step": 35200,
+      "best_sha256": "06db8c2e26d1264f5c4195a83a6259a15cbbf1e3ea457ec4b6a7c3d2a3150bc6",
+      "last_sha256": "e18d26e55ea307490bdf51d23138e034beff7f8f39881d031aa0f0b48f197995",
+      "per_image_sha256": "2716efd5cd6761a957d55a36a7c9faec10d0165f32d27a5bdf52f63795c4bd6f",
+      "validation_count": 550
+    }
+  }
+}

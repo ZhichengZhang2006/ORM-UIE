@@ -1,0 +1,43 @@
+{
+  "winner": "R2",
+  "contrasts": {
+    "R1": {
+      "psnr_delta": -0.039673540170976906,
+      "ssim_delta": -0.0010917889937925862,
+      "deltae_delta": 0.158290272348383,
+      "shift_mae_reduction": 0.07320906971433527,
+      "sift_repeatability_delta": -0.005280086225423197,
+      "sift_match_ratio": 0.9883445104987261,
+      "quality_gate": false,
+      "geometry_gate": false
+    },
+    "R2": {
+      "psnr_delta": 0.036869821344410525,
+      "ssim_delta": -0.0017187501607316413,
+      "deltae_delta": 0.19768609357683964,
+      "shift_mae_reduction": 0.40885387539528584,
+      "sift_repeatability_delta": 0.03171640585424851,
+      "sift_match_ratio": 1.0179810817934225,
+      "quality_gate": false,
+      "geometry_gate": true
+    },
+    "R3": {
+      "psnr_delta": -0.12207266126555183,
+      "ssim_delta": -0.0013034902931599035,
+      "deltae_delta": 0.3138827098889312,
+      "shift_mae_reduction": 0.44752736725962117,
+      "sift_repeatability_delta": 0.035649780084085925,
+      "sift_match_ratio": 1.0419363340849854,
+      "quality_gate": false,
+      "geometry_gate": true
+    }
+  },
+  "gates": {
+    "psnr": 0.15,
+    "ssim_tolerance": 0.001,
+    "deltae_tolerance": 0.1,
+    "shift_reduction": 0.2,
+    "sift_tolerance": 0.01,
+    "match_ratio": 0.95
+  }
+}
