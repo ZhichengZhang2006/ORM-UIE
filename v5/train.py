@@ -93,6 +93,7 @@ def main() -> None:
     parser.add_argument("--w-ssim-box5", type=float, default=0.25)
     parser.add_argument("--w-ssim-gauss11", type=float, default=0.25)
     parser.add_argument("--w-fft", type=float, default=0.05)
+    parser.add_argument("--w-grad", type=float, default=0.05)
     parser.add_argument("--w-vgg", type=float, default=0.06)
     parser.add_argument("--w-lab", type=float, default=0.05)
     parser.add_argument("--no-preload", action="store_true")
@@ -127,6 +128,7 @@ def main() -> None:
         w_ssim_box5=args.w_ssim_box5,
         w_ssim_gauss11=args.w_ssim_gauss11,
         w_fft=args.w_fft,
+        w_grad=args.w_grad,
         w_vgg=args.w_vgg,
         w_lab=args.w_lab,
         vgg_path=args.vgg_path,
@@ -188,6 +190,7 @@ def main() -> None:
             "ssim_box5": args.w_ssim_box5,
             "ssim_gauss11": args.w_ssim_gauss11,
             "fft": args.w_fft,
+            "grad": args.w_grad,
             "vgg": args.w_vgg,
             "lab": args.w_lab,
         },

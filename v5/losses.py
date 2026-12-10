@@ -5,6 +5,8 @@ from __future__ import annotations
 import os
 from typing import Dict, Iterable, Tuple
 
+from .model import get_dct_matrix
+
 import torch
 from torch import nn
 from torch.nn import functional as F
@@ -56,13 +58,25 @@ class Gauss11SSIM(nn.Module):
         return (num / den).mean()
 
 
-class FFTLoss(nn.Module):
+class DCTFreqLoss(nn.Module):
     def forward(self, pred: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
-        pred_f = torch.fft.rfft2(pred.float(), norm="ortho")
-        targ_f = torch.fft.rfft2(target.float(), norm="ortho")
-        pred_cat = torch.cat((pred_f.real, pred_f.imag), dim=1)
-        targ_cat = torch.cat((targ_f.real, targ_f.imag), dim=1)
-        return F.l1_loss(pred_cat, targ_cat)
+        pred_f = pred.float()
+        targ_f = target.float()
+        _, _, h, w = pred_f.shape
+        dh = get_dct_matrix(h, pred_f.device, torch.float32)
+        dw = get_dct_matrix(w, pred_f.device, torch.float32)
+        pred_dct = dh @ pred_f @ dw.t()
+        targ_dct = dh @ targ_f @ dw.t()
+        return F.l1_loss(pred_dct, targ_dct)
+
+
+class GradientLoss(nn.Module):
+    def forward(self, pred: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
+        pred_dx = pred[:, :, :, 1:] - pred[:, :, :, :-1]
+        pred_dy = pred[:, :, 1:, :] - pred[:, :, :-1, :]
+        targ_dx = target[:, :, :, 1:] - target[:, :, :, :-1]
+        targ_dy = target[:, :, 1:, :] - target[:, :, :-1, :]
+        return F.l1_loss(pred_dx, targ_dx) + F.l1_loss(pred_dy, targ_dy)
 
 
 class LabColorLoss(nn.Module):
@@ -160,6 +174,7 @@ class ORMv5Loss(nn.Module):
         w_ssim_box5: float = 0.25,
         w_ssim_gauss11: float = 0.25,
         w_fft: float = 0.05,
+        w_grad: float = 0.05,
         w_vgg: float = 0.06,
         w_lab: float = 0.05,
         vgg_path: str = "/home/user/pre_trained_VGG/vgg19-dcbb9e9d.pth",
@@ -168,7 +183,8 @@ class ORMv5Loss(nn.Module):
         super().__init__()
         self.charb = CharbonnierLoss(eps=1e-3)
         self.gauss11 = Gauss11SSIM()
-        self.fft_loss = FFTLoss()
+        self.dct_loss = DCTFreqLoss()
+        self.grad_loss = GradientLoss()
         self.lab_loss = LabColorLoss()
         self.vgg = VGG19PerceptualLoss(ckpt_path=vgg_path) if (use_vgg and w_vgg > 0) else None
 
@@ -177,6 +193,7 @@ class ORMv5Loss(nn.Module):
         self.w_ssim_box5 = w_ssim_box5
         self.w_ssim_gauss11 = w_ssim_gauss11
         self.w_fft = w_fft
+        self.w_grad = w_grad
         self.w_vgg = w_vgg
         self.w_lab = w_lab
 
@@ -190,7 +207,8 @@ class ORMv5Loss(nn.Module):
             l_logmse = log_mse_loss(pred_f, targ_f)
             l_box5 = 1.0 - box5_ssim(pred_c, targ_f)
             l_gauss11 = 1.0 - self.gauss11(pred_c, targ_f)
-            l_fft = self.fft_loss(pred_c, targ_f)
+            l_dct = self.dct_loss(pred_c, targ_f)
+            l_grad = self.grad_loss(pred_c, targ_f)
             l_lab = self.lab_loss(pred_c, targ_f)
             l_vgg = self.vgg(pred_c, targ_f) if self.vgg is not None else pred_f.new_zeros(())
 
@@ -199,7 +217,8 @@ class ORMv5Loss(nn.Module):
                 + self.w_logmse * l_logmse
                 + self.w_ssim_box5 * l_box5
                 + self.w_ssim_gauss11 * l_gauss11
-                + self.w_fft * l_fft
+                + self.w_fft * l_dct
+                + self.w_grad * l_grad
                 + self.w_lab * l_lab
                 + self.w_vgg * l_vgg
             )
@@ -209,7 +228,8 @@ class ORMv5Loss(nn.Module):
                 "logmse": float(l_logmse.detach()),
                 "box5": float(l_box5.detach()),
                 "gauss11": float(l_gauss11.detach()),
-                "fft": float(l_fft.detach()),
+                "dct": float(l_dct.detach()),
+                "grad": float(l_grad.detach()),
                 "lab": float(l_lab.detach()),
                 "vgg": float(l_vgg.detach()),
             }

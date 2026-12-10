@@ -71,15 +71,33 @@ class DepthwiseDownsample(nn.Module):
         return self.pw(self.dw(x))
 
 
+_DCT_CACHE: dict[tuple[int, str, torch.dtype], torch.Tensor] = {}
+
+
+def get_dct_matrix(n: int, device: torch.device, dtype: torch.dtype) -> torch.Tensor:
+    key = (n, str(device), dtype)
+    cached = _DCT_CACHE.get(key)
+    if cached is not None:
+        return cached
+    k = torch.arange(n, device=device, dtype=dtype).unsqueeze(1)
+    i = torch.arange(n, device=device, dtype=dtype).unsqueeze(0)
+    mat = torch.cos(math.pi * (2.0 * i + 1.0) * k / (2.0 * n))
+    mat[0, :] *= math.sqrt(1.0 / n)
+    if n > 1:
+        mat[1:, :] *= math.sqrt(2.0 / n)
+    _DCT_CACHE[key] = mat
+    return mat
+
+
 class SpectralContextBlock(nn.Module):
-    """Resolution-agnostic global spectral mixing in FP32."""
+    """Resolution-agnostic global 2D DCT-II spectral mixing in FP32."""
 
     def __init__(self, channels: int):
         super().__init__()
         self.norm = nn.GroupNorm(4, channels)
-        self.conv1 = nn.Conv2d(channels * 2, channels, 1)
+        self.conv1 = nn.Conv2d(channels, channels, 1)
         self.act = nn.SiLU(inplace=True)
-        self.conv2 = nn.Conv2d(channels, channels * 2, 1)
+        self.conv2 = nn.Conv2d(channels, channels, 1)
         nn.init.zeros_(self.conv2.weight)
         nn.init.zeros_(self.conv2.bias)
 
@@ -89,12 +107,11 @@ class SpectralContextBlock(nn.Module):
         _, _, height, width = h.shape
         with torch.amp.autocast(device_type=x.device.type, enabled=False):
             h_fp32 = h.float()
-            fft = torch.fft.rfft2(h_fp32, norm="ortho")
-            spec = torch.cat((fft.real, fft.imag), dim=1)
-            delta = self.conv2(self.act(self.conv1(spec)))
-            d_real, d_imag = delta.chunk(2, dim=1)
-            fft_out = torch.complex(fft.real + d_real, fft.imag + d_imag)
-            spatial = torch.fft.irfft2(fft_out, s=(height, width), norm="ortho")
+            dh = get_dct_matrix(height, h_fp32.device, torch.float32)
+            dw = get_dct_matrix(width, h_fp32.device, torch.float32)
+            dct = dh @ h_fp32 @ dw.t()
+            delta = self.conv2(self.act(self.conv1(dct)))
+            spatial = dh.t() @ delta @ dw
         return x + spatial.to(orig_dtype)
 
 
