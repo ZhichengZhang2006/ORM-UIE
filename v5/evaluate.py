@@ -195,16 +195,16 @@ def evaluate_nr(model, data_root: Path, dataset: str, device: torch.device) -> D
             kp_raw_512.append(len(sift_512.detect(r_gray, None)))
 
         return {
-            "uciqe": uciqe_sum / count,
-            "niqe": niqe_sum / count,
-            "uranker": uranker_sum / count,
-            "entropy": entropy_sum / count,
-            "uiqm": uiqm_sum / count,
+            "uciqe": float(uciqe_sum / count),
+            "niqe": float(niqe_sum / count),
+            "uranker": float(uranker_sum / count),
+            "entropy": float(entropy_sum / count),
+            "uiqm": float(uiqm_sum / count),
             "keypoints_unlim": float(np.mean(kp_pred_unlim)),
             "keypoints_raw_unlim": float(np.mean(kp_raw_unlim)),
             "keypoints_512": float(np.mean(kp_pred_512)),
             "keypoints_raw_512": float(np.mean(kp_raw_512)),
-            "count": len(ds),
+            "count": int(len(ds)),
         }
     finally:
         os.chdir(prev_cwd)
@@ -348,7 +348,7 @@ def main() -> None:
                 metrics_flat[f"{key_prefix}_Entropy"] = res["entropy"]
                 metrics_flat[f"{key_prefix}_UIQM"] = res["uiqm"]
                 if key_prefix == "C60":
-                    metrics_flat["Keypoints"] = res["keypoints_unlim"]
+                    metrics_flat["Keypoints"] = res["keypoints_512"]
                 print(
                     f"[NR {nr_ds}] UCIQE={res['uciqe']:.4f} NIQE={res['niqe']:.4f} Uranker={res['uranker']:.4f} "
                     f"Entropy={res['entropy']:.4f} UIQM={res['uiqm']:.4f} "
@@ -365,7 +365,7 @@ def main() -> None:
         "scorecard": scorecard,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    args.out.write_text(json.dumps(payload, indent=2, default=float), encoding="utf-8")
 
     md_lines = [
         "# ORM-UIE v5.0 Scorecard",
