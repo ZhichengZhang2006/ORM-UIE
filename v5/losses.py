@@ -160,23 +160,29 @@ class VGG19PerceptualLoss(nn.Module):
         return feats
 
     def forward(self, pred: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
-        pred_feats = self._extract(pred)
-        with torch.no_grad():
-            targ_feats = self._extract(target)
-        return sum(F.l1_loss(p, t) for p, t in zip(pred_feats, targ_feats)) / len(pred_feats)
+        with torch.amp.autocast(
+            device_type=pred.device.type,
+            dtype=torch.bfloat16,
+            enabled=(pred.device.type == "cuda"),
+        ):
+            pred_feats = self._extract(pred)
+            with torch.no_grad():
+                targ_feats = self._extract(target)
+        return sum(F.l1_loss(p.float(), t.float()) for p, t in zip(pred_feats, targ_feats)) / len(pred_feats)
 
 
 class ORMv5Loss(nn.Module):
     def __init__(
         self,
         w_charb: float = 1.0,
-        w_logmse: float = 0.15,
-        w_ssim_box5: float = 0.25,
+        w_mse: float = 2.5,
+        w_logmse: float = 0.03,
+        w_ssim_box5: float = 0.45,
         w_ssim_gauss11: float = 0.25,
         w_fft: float = 0.05,
         w_grad: float = 0.05,
-        w_vgg: float = 0.06,
-        w_lab: float = 0.05,
+        w_vgg: float = 0.08,
+        w_lab: float = 0.06,
         vgg_path: str = "/home/user/pre_trained_VGG/vgg19-dcbb9e9d.pth",
         use_vgg: bool = True,
     ):
@@ -189,6 +195,7 @@ class ORMv5Loss(nn.Module):
         self.vgg = VGG19PerceptualLoss(ckpt_path=vgg_path) if (use_vgg and w_vgg > 0) else None
 
         self.w_charb = w_charb
+        self.w_mse = w_mse
         self.w_logmse = w_logmse
         self.w_ssim_box5 = w_ssim_box5
         self.w_ssim_gauss11 = w_ssim_gauss11
@@ -204,6 +211,7 @@ class ORMv5Loss(nn.Module):
             pred_c = pred_f.clamp(0.0, 1.0)
 
             l_charb = self.charb(pred_f, targ_f)
+            l_mse = F.mse_loss(pred_f, targ_f)
             l_logmse = log_mse_loss(pred_f, targ_f)
             l_box5 = 1.0 - box5_ssim(pred_c, targ_f)
             l_gauss11 = 1.0 - self.gauss11(pred_c, targ_f)
@@ -214,6 +222,7 @@ class ORMv5Loss(nn.Module):
 
             total = (
                 self.w_charb * l_charb
+                + self.w_mse * l_mse
                 + self.w_logmse * l_logmse
                 + self.w_ssim_box5 * l_box5
                 + self.w_ssim_gauss11 * l_gauss11
@@ -225,6 +234,7 @@ class ORMv5Loss(nn.Module):
             stats = {
                 "loss": float(total.detach()),
                 "charb": float(l_charb.detach()),
+                "mse": float(l_mse.detach()),
                 "logmse": float(l_logmse.detach()),
                 "box5": float(l_box5.detach()),
                 "gauss11": float(l_gauss11.detach()),

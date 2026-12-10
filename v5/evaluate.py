@@ -146,14 +146,15 @@ def evaluate_fr(model, data_root: Path, dataset: str, device: torch.device) -> D
 
 @torch.inference_mode()
 def evaluate_nr(model, data_root: Path, dataset: str, device: torch.device) -> Dict[str, float]:
-    Evaluator, build_uranker, get_option = _import_mambacue()
+    _, build_uranker, get_option = _import_mambacue()
+    from utils.metrics import getEntropy, getNIQE, getUCIQE, getUIQM, preprocessing
+
     prev_cwd = Path.cwd()
     os.chdir(MAMBACUE_ROOT)
     try:
         options = get_option(str(MAMBACUE_ROOT / "utils/uranker/URanker.yaml"))
         options["model"]["resume_ckpt_path"] = str(MAMBACUE_ROOT / "utils/uranker/URanker_ckpt.pth")
-        uranker_model = build_uranker(options["model"]).cpu().eval()
-        evaluator = Evaluator(no_ref=True, uranker_model=uranker_model)
+        uranker_model = build_uranker(options["model"]).to(device).eval()
 
         ds = NonRefUnderwaterDataset(data_root, dataset, short_side=256, resize=True)
         loader = DataLoader(ds, batch_size=1, shuffle=False, num_workers=1)
@@ -162,12 +163,25 @@ def evaluate_nr(model, data_root: Path, dataset: str, device: torch.device) -> D
         sift_unlim = cv2.SIFT_create()
         sift_512 = cv2.SIFT_create(nfeatures=512)
         kp_pred_unlim, kp_raw_unlim, kp_pred_512, kp_raw_512 = [], [], [], []
+        uciqe_sum = 0.0
+        niqe_sum = 0.0
+        uranker_sum = 0.0
+        entropy_sum = 0.0
+        uiqm_sum = 0.0
+        count = 0
 
         for raw, _ in loader:
             raw_dev = raw.to(device)
             pred = model(raw_dev).float().clamp(0.0, 1.0)
             pred_np = pred.cpu().numpy().astype(np.float32).transpose(0, 2, 3, 1)
-            evaluator.evaluation(pred_np, None)
+
+            uciqe_sum += getUCIQE(pred_np)
+            niqe_sum += getNIQE(pred_np)
+            entropy_sum += getEntropy(pred_np)
+            uiqm_sum += getUIQM(pred_np)
+            ur_in = preprocessing(pred)
+            uranker_sum += float(uranker_model(**ur_in)["final_result"].squeeze(-1).squeeze(-1).sum().item())
+            count += pred.shape[0]
 
             raw_np = raw.numpy().astype(np.float32).transpose(0, 2, 3, 1)[0]
             p_u8 = np.rint(pred_np[0] * 255.0).astype(np.uint8)
@@ -180,13 +194,18 @@ def evaluate_nr(model, data_root: Path, dataset: str, device: torch.device) -> D
             kp_pred_512.append(len(sift_512.detect(p_gray, None)))
             kp_raw_512.append(len(sift_512.detect(r_gray, None)))
 
-        res = evaluator.get_results()
-        res["keypoints_unlim"] = float(np.mean(kp_pred_unlim))
-        res["keypoints_raw_unlim"] = float(np.mean(kp_raw_unlim))
-        res["keypoints_512"] = float(np.mean(kp_pred_512))
-        res["keypoints_raw_512"] = float(np.mean(kp_raw_512))
-        res["count"] = len(ds)
-        return res
+        return {
+            "uciqe": uciqe_sum / count,
+            "niqe": niqe_sum / count,
+            "uranker": uranker_sum / count,
+            "entropy": entropy_sum / count,
+            "uiqm": uiqm_sum / count,
+            "keypoints_unlim": float(np.mean(kp_pred_unlim)),
+            "keypoints_raw_unlim": float(np.mean(kp_raw_unlim)),
+            "keypoints_512": float(np.mean(kp_pred_512)),
+            "keypoints_raw_512": float(np.mean(kp_raw_512)),
+            "count": len(ds),
+        }
     finally:
         os.chdir(prev_cwd)
 

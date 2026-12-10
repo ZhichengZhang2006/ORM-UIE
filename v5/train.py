@@ -89,13 +89,14 @@ def main() -> None:
     parser.add_argument("--val-every", type=int, default=5)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--w-charb", type=float, default=1.0)
-    parser.add_argument("--w-logmse", type=float, default=0.15)
-    parser.add_argument("--w-ssim-box5", type=float, default=0.25)
+    parser.add_argument("--w-mse", type=float, default=2.5)
+    parser.add_argument("--w-logmse", type=float, default=0.03)
+    parser.add_argument("--w-ssim-box5", type=float, default=0.45)
     parser.add_argument("--w-ssim-gauss11", type=float, default=0.25)
     parser.add_argument("--w-fft", type=float, default=0.05)
     parser.add_argument("--w-grad", type=float, default=0.05)
-    parser.add_argument("--w-vgg", type=float, default=0.06)
-    parser.add_argument("--w-lab", type=float, default=0.05)
+    parser.add_argument("--w-vgg", type=float, default=0.08)
+    parser.add_argument("--w-lab", type=float, default=0.06)
     parser.add_argument("--no-preload", action="store_true")
     parser.add_argument("--init-ckpt", type=Path, default=None)
     args = parser.parse_args()
@@ -124,6 +125,7 @@ def main() -> None:
 
     criterion = ORMv5Loss(
         w_charb=args.w_charb,
+        w_mse=args.w_mse,
         w_logmse=args.w_logmse,
         w_ssim_box5=args.w_ssim_box5,
         w_ssim_gauss11=args.w_ssim_gauss11,
@@ -186,6 +188,7 @@ def main() -> None:
         "min_lr": args.min_lr,
         "loss_weights": {
             "charb": args.w_charb,
+            "mse": args.w_mse,
             "logmse": args.w_logmse,
             "ssim_box5": args.w_ssim_box5,
             "ssim_gauss11": args.w_ssim_gauss11,
@@ -236,7 +239,7 @@ def main() -> None:
             val_raw = validate(model, val_loader, device)
             val_ema = validate(ema_model, val_loader, device)
             # Pick best across raw and ema for diagnostic visibility, save EMA primary checkpoints
-            combo_ema = val_ema["psnr"] + 10.0 * val_ema["ssim_box5"]
+            combo_ema = val_ema["psnr"] + 15.0 * val_ema["ssim_box5"] - 0.005 * val_ema["mse_255"]
             row = {
                 "epoch": epoch + 1,
                 "step": global_step,
