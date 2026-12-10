@@ -15,3 +15,17 @@
 服务器为 school-gpu，环境为 CDF_FFT。工作目录为 `/home/user/multiband_a0_reproduction_20261207`。引用已经逐图核验的历史清单与缓存。测试对同库浮点预测做裁剪，不经过图片量化或重新编码。PSNR 和 Gaussian11 SSIM 比较同库参考图，UCIQE 使用项目既有归一化 Lab 实现，UIQM 使用既有 RGB Block10 实现，LPIPS 使用 PyIQA 的 VGG v0.1。所有分数先逐图计算再取平均。按库保存逐图 CSV 与权重哈希。只有一个种子，种子间标准差留空。
 
 服务器每组完成后写出 `results/<dataset>/s<seed>/summary.json` 和 `per_image.csv`，并更新 `results/quality_by_seed.csv` 与 `results/quality_summary.csv`。训练日志和检查点保存在服务器。用 `Sync-Results.ps1` 将数值结果取回本地作版本记录。
+
+## 五库正式测试
+
+| 测试库 | 图像数 | PSNR（dB） | SSIM | UCIQE | UIQM | LPIPS-VGG |
+|---|---:|---:|---:|---:|---:|---:|
+| UIEB | 89 | 24.0297 | 0.91308 | 0.35527 | 3.54146 | 0.12176 |
+| LSUI | 428 | 29.4123 | 0.92381 | 0.33491 | 3.42589 | 0.13469 |
+| UFO | 120 | 28.1389 | 0.87061 | 0.34957 | 3.37392 | 0.18856 |
+| EUVP-s | 219 | 29.2497 | 0.90176 | 0.33915 | 3.40362 | 0.17221 |
+| EUVP-d | 555 | 22.7831 | 0.91441 | 0.29889 | 3.46419 | 0.24607 |
+
+[逐库测试 CSV](results/quality_by_seed.csv) · [源提交与权重哈希](VERSION.json) · [模块说明](创新点说明.md) · [配套本地权重包说明](README_先读.md)
+
+GitHub 分支保留模型、训练、评估、缓存重建代码与 15 份核对过 SHA-256 的历史划分清单。运行 [单图推理](portable/infer.py) 时，需先把配套本地权重包中的权重放到 checkpoints 目录。重训时准备原始数据，再运行 [缓存重建](portable/prepare_cache.py)。[全项目版本导航](https://github.com/ZhichengZhang2006/ORM-UIE#版本导航)
