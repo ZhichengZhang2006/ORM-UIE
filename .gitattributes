@@ -1,0 +1,19 @@
+# Preserve the exact training artifacts hashed by deploy_source_identity.json.
+configs/protocol.json -text
+fidelity_metrics.py -text
+joint/assess.py -text
+joint/audit.py -text
+joint/check.py -text
+joint/data.py -text
+joint/diagnose.py -text
+joint/model.py -text
+joint/objective.py -text
+joint/run.py -text
+joint/runtime.py -text
+joint/test.py -text
+joint/train.py -text
+joint/verify_data.py -text
+manifests/audit.json -text
+manifests/data_identity.json -text
+original_loss.py -text
+original_model.py -text

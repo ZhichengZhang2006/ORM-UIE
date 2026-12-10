@@ -15,5 +15,6 @@
     "wheelhouse/ultralytics-8.3.237-py3-none-any.whl": "6ed311a22b8c4b4c64163f44716249d522d9078a7f5c7d6e669eab9601689f7b",
     "wheelhouse/ultralytics_thop-2.0.18-py3-none-any.whl": "2bb44851ad224b116c3995b02dd5e474a5ccf00acf237fe0edb9e1506ede04ec"
   },
-  "state": "J0 formal training and P4 DUO validation running; J1-J3 queued; no final model result yet"
+  "state": "J0–J3 completed 60,000 updates each and were tested; historical P4 DUO validation completed; no candidate advanced.",
+  "completion_record": "reports/status_20261204/STATUS.md"
 }
