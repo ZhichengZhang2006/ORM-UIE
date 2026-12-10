@@ -170,6 +170,7 @@ def build_loaders(
         num_workers=num_workers,
         pin_memory=True,
         drop_last=True,
+        persistent_workers=(num_workers > 0),
     )
     val_loader = DataLoader(
         val_ds,
@@ -177,5 +178,6 @@ def build_loaders(
         shuffle=False,
         num_workers=max(1, num_workers // 2),
         pin_memory=True,
+        persistent_workers=True,
     )
     return train_loader, val_loader

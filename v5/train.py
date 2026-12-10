@@ -216,9 +216,10 @@ def main() -> None:
             torch.nn.utils.clip_grad_norm_(model.parameters(), args.grad_clip)
             optimizer.step()
             scheduler.step()
-            update_ema(ema_model, model, args.ema_decay)
-
             global_step += 1
+            eff_decay = min(args.ema_decay, float(1 + global_step) / float(10 + global_step))
+            update_ema(ema_model, model, eff_decay)
+
             steps_in_epoch += 1
             for k, v in stats.items():
                 running[k] = running.get(k, 0.0) + v

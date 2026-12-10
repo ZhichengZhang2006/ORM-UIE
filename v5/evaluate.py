@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -146,43 +147,48 @@ def evaluate_fr(model, data_root: Path, dataset: str, device: torch.device) -> D
 @torch.inference_mode()
 def evaluate_nr(model, data_root: Path, dataset: str, device: torch.device) -> Dict[str, float]:
     Evaluator, build_uranker, get_option = _import_mambacue()
-    options = get_option(str(MAMBACUE_ROOT / "utils/uranker/URanker.yaml"))
-    options["model"]["resume_ckpt_path"] = str(MAMBACUE_ROOT / "utils/uranker/URanker_ckpt.pth")
-    uranker_model = build_uranker(options["model"]).cpu().eval()
-    evaluator = Evaluator(no_ref=True, uranker_model=uranker_model)
+    prev_cwd = Path.cwd()
+    os.chdir(MAMBACUE_ROOT)
+    try:
+        options = get_option(str(MAMBACUE_ROOT / "utils/uranker/URanker.yaml"))
+        options["model"]["resume_ckpt_path"] = str(MAMBACUE_ROOT / "utils/uranker/URanker_ckpt.pth")
+        uranker_model = build_uranker(options["model"]).cpu().eval()
+        evaluator = Evaluator(no_ref=True, uranker_model=uranker_model)
 
-    ds = NonRefUnderwaterDataset(data_root, dataset, short_side=256, resize=True)
-    loader = DataLoader(ds, batch_size=1, shuffle=False, num_workers=1)
-    model.eval()
+        ds = NonRefUnderwaterDataset(data_root, dataset, short_side=256, resize=True)
+        loader = DataLoader(ds, batch_size=1, shuffle=False, num_workers=1)
+        model.eval()
 
-    sift_unlim = cv2.SIFT_create()
-    sift_512 = cv2.SIFT_create(nfeatures=512)
-    kp_pred_unlim, kp_raw_unlim, kp_pred_512, kp_raw_512 = [], [], [], []
+        sift_unlim = cv2.SIFT_create()
+        sift_512 = cv2.SIFT_create(nfeatures=512)
+        kp_pred_unlim, kp_raw_unlim, kp_pred_512, kp_raw_512 = [], [], [], []
 
-    for raw, _ in loader:
-        raw_dev = raw.to(device)
-        pred = model(raw_dev).float().clamp(0.0, 1.0)
-        pred_np = pred.cpu().numpy().astype(np.float32).transpose(0, 2, 3, 1)
-        evaluator.evaluation(pred_np, None)
+        for raw, _ in loader:
+            raw_dev = raw.to(device)
+            pred = model(raw_dev).float().clamp(0.0, 1.0)
+            pred_np = pred.cpu().numpy().astype(np.float32).transpose(0, 2, 3, 1)
+            evaluator.evaluation(pred_np, None)
 
-        raw_np = raw.numpy().astype(np.float32).transpose(0, 2, 3, 1)[0]
-        p_u8 = np.rint(pred_np[0] * 255.0).astype(np.uint8)
-        r_u8 = np.rint(raw_np * 255.0).astype(np.uint8)
-        p_gray = cv2.cvtColor(p_u8, cv2.COLOR_RGB2GRAY)
-        r_gray = cv2.cvtColor(r_u8, cv2.COLOR_RGB2GRAY)
+            raw_np = raw.numpy().astype(np.float32).transpose(0, 2, 3, 1)[0]
+            p_u8 = np.rint(pred_np[0] * 255.0).astype(np.uint8)
+            r_u8 = np.rint(raw_np * 255.0).astype(np.uint8)
+            p_gray = cv2.cvtColor(p_u8, cv2.COLOR_RGB2GRAY)
+            r_gray = cv2.cvtColor(r_u8, cv2.COLOR_RGB2GRAY)
 
-        kp_pred_unlim.append(len(sift_unlim.detect(p_gray, None)))
-        kp_raw_unlim.append(len(sift_unlim.detect(r_gray, None)))
-        kp_pred_512.append(len(sift_512.detect(p_gray, None)))
-        kp_raw_512.append(len(sift_512.detect(r_gray, None)))
+            kp_pred_unlim.append(len(sift_unlim.detect(p_gray, None)))
+            kp_raw_unlim.append(len(sift_unlim.detect(r_gray, None)))
+            kp_pred_512.append(len(sift_512.detect(p_gray, None)))
+            kp_raw_512.append(len(sift_512.detect(r_gray, None)))
 
-    res = evaluator.get_results()
-    res["keypoints_unlim"] = float(np.mean(kp_pred_unlim))
-    res["keypoints_raw_unlim"] = float(np.mean(kp_raw_unlim))
-    res["keypoints_512"] = float(np.mean(kp_pred_512))
-    res["keypoints_raw_512"] = float(np.mean(kp_raw_512))
-    res["count"] = len(ds)
-    return res
+        res = evaluator.get_results()
+        res["keypoints_unlim"] = float(np.mean(kp_pred_unlim))
+        res["keypoints_raw_unlim"] = float(np.mean(kp_raw_unlim))
+        res["keypoints_512"] = float(np.mean(kp_pred_512))
+        res["keypoints_raw_512"] = float(np.mean(kp_raw_512))
+        res["count"] = len(ds)
+        return res
+    finally:
+        os.chdir(prev_cwd)
 
 
 @torch.inference_mode()
