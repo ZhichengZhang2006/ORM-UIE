@@ -98,7 +98,7 @@ class LabColorLoss(nn.Module):
 
     def rgb_to_lab(self, rgb: torch.Tensor) -> torch.Tensor:
         xyz = F.conv2d(rgb, self.rgb_to_xyz_mat) / (self.ref_white + 1e-8)
-        eps = 1e-8
+        eps = 1e-4
         f_xyz = torch.sign(xyz) * torch.pow(torch.clamp(torch.abs(xyz), min=eps), 1.0 / 3.0)
         l_ch = (116.0 * f_xyz[:, 0:1] - 16.0) / 100.0
         a_ch = (500.0 * (f_xyz[:, 0:1] - f_xyz[:, 1:2]) + 128.0) / 256.0
