@@ -1,13 +1,28 @@
-# ORM v4.0 联合训练
+# ORM-UIE 水下图像增强
 
-本轮按2026-12-03方案，研究来源均衡联合训练及输出/颜色/细节平移一致性，保留原三频带全RGB矩阵和115230参数架构。J0–J3的变化只在训练损失。当前尚无新轮正式效果结论。
+ORM-UIE 是一组围绕轻量 Multiband 主干的水下增强实验。原始 A0 使用低分辨率特征预测颜色修正与三个细节频带的 RGB 调制矩阵，并在原分辨率完成重建，共 115,230 个参数。各版本检验的改动、训练协议和数据范围不同。
 
-运行环境通过 `ORM_DATA_PROJECT` 指向已核验的历史数据缓存。本轮实际清单和跨库审核位于 manifests，原始方案位于 docs，固定配置位于 configs/protocol.json，执行决策见 decisions.md。
+## 版本导航
+
+| 入口 | 做了什么 | 当前证据 |
+|---|---|---|
+| [v2.0.0 分支](https://github.com/ZhichengZhang2006/ORM-UIE/tree/v2.0.0) · [说明](versions/v2.0/README.md) | A0–A6，颜色仿射、Haar 或池化子带、统计重建及双轴合成 | 五库匹配三种子。A1 的 PSNR 小幅一致收益集中在 EUVP-d |
+| [v3.0.0 分支](https://github.com/ZhichengZhang2006/ORM-UIE/tree/v3.0.0) · [说明](versions/v3.0/README.md) | P0–P4，子像素残差、仿射、训练分支折叠及保真损失 | P1–P3 未晋级。P4 保留原结构，五库配对测试的改进有限 |
+| [v3.1.0 分支](https://github.com/ZhichengZhang2006/ORM-UIE/tree/v3.1.0) · [说明](versions/v3.1/README.md) | E0–E4、F0/F1，损失、困难样本重采样、从头训练 | 三库续训、两库从头验证与旧 P4 的 DUO 强度诊断完成。未触发正式五库测试 |
+| [v4.0.0 分支](https://github.com/ZhichengZhang2006/ORM-UIE/tree/v4.0.0) · [说明](versions/v4.0/README.md) | J0–J3，来源均衡联合训练、输出和分量平移一致性 | 四组各 60,000 步，五个有参考库及 U45/C60 全部测试。J1–J3 未晋级 |
+| [v3.0-dev 研发线](https://github.com/ZhichengZhang2006/ORM-UIE/tree/experiment/multiband-v3) | D0–D3 冻结诊断、R0–R4 频带/平移/容量对照 | 九组开发验证和效率、DUO 诊断已归档 |
+| [A0 五库复跑](https://github.com/ZhichengZhang2006/ORM-UIE/tree/experiment/a0-school-gpu-20261207) | 原 Multiband A0，种子 42，五库各自重训 | 五套测试权重与逐库 PSNR、SSIM、UIQM、UCIQE、LPIPS 结果均已核验 |
+
+## 第一次接手
+
+1. 先选要解释的版本，打开该分支的 README，再看它链接的实验报告。
+2. 查共同结构从 [original_model.py](original_model.py) 开始。查 v4 的训练差异，从 [锁定配置](configs/protocol.json)、[训练入口](joint/train.py) 和 [损失实现](joint/objective.py) 开始。
+3. 查结果时先确认是验证、正式测试或旧权重诊断。v2/v3/v3.1 和 A0 复跑按数据集分别训练。v4 每个 J 组训练一份跨来源共享权重。
+4. 复现历史训练请切到对应分支并按该版本重新准备缓存。不同版本的清单、缓存及检查点分别保存。
+5. 先做只依赖合成输入的检查。在已装 PyTorch、NumPy 和 scikit-image 的 Python 环境中，从仓库根目录执行下面的命令。
 
 ```bash
-export ORM_DATA_PROJECT=/home/user/orm_uie_v31_20261203
-export PYTHONPATH=.
-/home/user/Conda/CDF_FFT/bin/python -u -m joint.train --variant J0
+python -m joint.check
 ```
 
-`joint.run` 负责完整首轮队列、测试、验证门槛和条件后续运行。SIGTERM/SIGINT 会在当前优化器更新后保存 last.pt，恢复时核对源代码与清单哈希并恢复优化器、梯度预算EMA和随机数状态。日志记录步数、数据暴露、各域验证指标、梯度预算和余弦、颜色/细节RMS。
+v4 的七个测试集结果按库列在 [完整逐库报告](reports/ORM_v4_逐数据集实验报告_2026-12-09.md)，包括 PSNR、SSIM、ΔE00、无参考分数及逐图退化比例。版本冻结方式、原始训练提交和数据依赖见 [VERSIONING.md](VERSIONING.md)。

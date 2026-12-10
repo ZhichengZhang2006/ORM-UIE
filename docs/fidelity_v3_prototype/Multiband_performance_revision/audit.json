@@ -1,0 +1,41 @@
+{
+  "scope": "CPU FP32, synthetic inputs; no real-data training or timing benchmark",
+  "variants": {
+    "base": {
+      "parameters": 115230,
+      "conv_macs_256": 276041728,
+      "fresh_identity_max_error": 0.0
+    },
+    "affine_only": {
+      "parameters": 115425,
+      "conv_macs_256": 276828160,
+      "fresh_identity_max_error": 0.0
+    },
+    "residual_only": {
+      "parameters": 118350,
+      "conv_macs_256": 288624640,
+      "fresh_identity_max_error": 0.0
+    },
+    "affine_residual": {
+      "parameters": 118545,
+      "conv_macs_256": 289411072,
+      "fresh_identity_max_error": 0.0
+    }
+  },
+  "checkpoint_checks": {
+    "EUVP-d-150ep.pt": 0.0,
+    "EUVP-s-64ep.pt": 0.0,
+    "LSUI-64ep.pt": 0.0,
+    "UFO-64ep.pt": 0.0,
+    "UIEB-64ep.pt": 0.0
+  },
+  "reparameterization": {
+    "train_parameters": 119441,
+    "deploy_parameters": 118545,
+    "output_max_abs_error": 2.384185791015625e-07
+  },
+  "new_head_gradient_norms": {
+    "gain": 0.17723746597766876,
+    "pixel_residual": 0.004739944823086262
+  }
+}
