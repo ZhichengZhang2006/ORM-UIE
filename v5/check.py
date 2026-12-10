@@ -74,7 +74,7 @@ def check_variant(variant: str, device: torch.device) -> None:
 def main() -> None:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Running v5 self-check on {device}")
-    for variant in ("v5_base", "v5_wide", "v6_pro"):
+    for variant in ("v5_base", "v5_wide", "v5_hin", "v6_pro"):
         check_variant(variant, device)
 
 
