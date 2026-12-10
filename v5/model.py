@@ -231,23 +231,37 @@ class ORMv5Enhancer(nn.Module):
         return out
 
 
+class FastResBlock(nn.Module):
+    """Lightweight cuDNN-friendly residual block for full-resolution stages."""
+
+    def __init__(self, channels: int):
+        super().__init__()
+        self.conv1 = nn.Conv2d(channels, channels, 3, padding=1)
+        self.act = nn.SiLU(inplace=True)
+        self.conv2 = nn.Conv2d(channels, channels, 3, padding=1)
+        self.beta = nn.Parameter(torch.full((1, channels, 1, 1), 0.1))
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return x + self.conv2(self.act(self.conv1(x))) * self.beta
+
+
 class ORMv6Enhancer(nn.Module):
     """Physics-prior hybrid-resolution multiband optical U-Net."""
 
     def __init__(
         self,
-        widths: Tuple[int, int, int, int] = (20, 40, 68, 100),
+        widths: Tuple[int, int, int, int] = (20, 44, 76, 112),
         enc_blocks: Tuple[int, int, int, int] = (1, 2, 2, 2),
-        dec_blocks: Tuple[int, int, int] = (2, 2, 2),
+        dec_blocks: Tuple[int, int, int] = (2, 2, 1),
     ):
         super().__init__()
         c0, c1, c2, c3 = widths
         eb0, eb1, eb2, eb3 = enc_blocks
         db2, db1, db0 = dec_blocks
 
-        # 11-ch physics-guided input: I (3) + min_c (1) + range_c (1) + blur15 (3) + (I - blur15) (3)
+        # 11-ch physics-guided input: I (3) + min_c (1) + range_c (1) + P8 (3) + (I - P8) (3)
         self.stem = nn.Conv2d(11, c0, 3, padding=1)
-        self.enc0 = nn.Sequential(*[ORMBlock(c0) for _ in range(eb0)])
+        self.enc0 = nn.Sequential(*[FastResBlock(c0) for _ in range(eb0)])
         self.ds1 = DepthwiseDownsample(c0, c1)
         self.enc1 = nn.Sequential(*[ORMBlock(c1) for _ in range(eb1)])
         self.ds2 = DepthwiseDownsample(c1, c2)
@@ -271,7 +285,7 @@ class ORMv6Enhancer(nn.Module):
 
         # Full-res skip merge includes dec1 upsampled + enc0 + optical reconstruction Y_opt (3 ch)
         self.dec0_merge = nn.Conv2d(c1 + c0 + 3, c0, 1)
-        self.dec0 = nn.Sequential(*[ORMBlock(c0) for _ in range(db0)])
+        self.dec0 = nn.Sequential(*[FastResBlock(c0) for _ in range(db0)])
         self.out_head = nn.Conv2d(c0, 3, 3, padding=1)
         nn.init.zeros_(self.out_head.weight)
         nn.init.zeros_(self.out_head.bias)
@@ -289,9 +303,9 @@ class ORMv6Enhancer(nn.Module):
         dark = padded.min(dim=1, keepdim=True).values
         bright = padded.max(dim=1, keepdim=True).values
         span = bright - dark
-        blur15 = F.avg_pool2d(padded, kernel_size=15, stride=1, padding=7)
-        local_contrast = padded - blur15
-        return torch.cat((padded, dark, span, blur15, local_contrast), dim=1)
+        blur8 = _resize(F.avg_pool2d(padded, 8), padded.shape[-2:])
+        local_contrast = padded - blur8
+        return torch.cat((padded, dark, span, blur8, local_contrast), dim=1)
 
     def forward_components(self, image: torch.Tensor):
         padded, orig_h, orig_w = self._pad_to_8(image)
@@ -348,5 +362,5 @@ def build_v5_model(variant: str = "v6_pro") -> nn.Module:
     if variant == "v5_wide":
         return ORMv5Enhancer(widths=(52, 80, 104), blocks=(2, 2, 2), polish_hidden=16)
     if variant == "v6_pro":
-        return ORMv6Enhancer(widths=(20, 40, 68, 100), enc_blocks=(1, 2, 2, 2), dec_blocks=(2, 2, 2))
+        return ORMv6Enhancer(widths=(20, 44, 76, 112), enc_blocks=(1, 2, 2, 2), dec_blocks=(2, 2, 1))
     raise ValueError(f"Unknown v5/v6 variant: {variant}")

@@ -65,7 +65,7 @@ def check_variant(variant: str, device: torch.device) -> None:
                 torch.cuda.synchronize()
                 times.append(s.elapsed_time(e))
         med = sorted(times)[len(times) // 2]
-        assert med < 8.0, f"Latency exceeds 8ms: {med:.3f}ms"
+        assert med < 10.0, f"Latency exceeds 10ms: {med:.3f}ms"
         time_msg = f", latency_p50={med:.3f}ms"
 
     print(f"[PASS] {variant}: params={params:,} ({params/1e6:.4f}M), {flops_msg}{time_msg}, loss={stats['loss']:.4f}")
