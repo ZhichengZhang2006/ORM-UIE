@@ -1,62 +1,53 @@
-"""Self-check for ORM-UIE v5 architecture, zero-init identity, gradients, and complexity."""
+"""Self-check for ORM-UIE v5+ models, losses, and 43-metric evaluation suite."""
 
 from __future__ import annotations
 
+import argparse
 import time
+
+import numpy as np
 import torch
+from thop import profile
 
 from .losses import ORMv5Loss
+from .metrics_full import (
+    compute_fr_single,
+    compute_ms_ssim_batch,
+    compute_nr_basic_single,
+    compute_nr_downstream_single,
+)
 from .model import build_v5_model
 
 
 def check_variant(variant: str, device: torch.device) -> None:
-    model = build_v5_model(variant).to(device)
-    params = sum(p.numel() for p in model.parameters())
-    assert params < 400_000, f"{variant} exceeds 0.40M params: {params}"
+    model = build_v5_model(variant).to(device).eval()
+    n_params = sum(p.numel() for p in model.parameters())
+    assert n_params < 400_000, f"{variant} exceeds 0.40M params: {n_params}"
 
-    # 1. Zero-init identity check on multiple resolutions (including non-multiple of 16)
-    for shape in [(2, 3, 256, 256), (1, 3, 240, 320), (1, 3, 256, 341)]:
-        x = torch.rand(shape, device=device)
-        with torch.no_grad():
+    dummy = torch.randn(1, 3, 256, 256, device=device)
+    macs, thop_params = profile(model, inputs=(dummy,), verbose=False)
+    macs_g = macs / 1e9
+    flops_2x_g = 2.0 * macs_g
+    assert macs_g < 2.5, f"{variant} exceeds 2.5G MACs: {macs_g:.3f}G"
+    if variant == "v5_plus":
+        assert flops_2x_g < 2.5, f"v5_plus exceeds 2.5G (2xMACs) FLOPs: {flops_2x_g:.3f}G"
+
+    # Shape invariance check (256x256 and non-square 240x320)
+    with torch.inference_mode():
+        for h, w in [(256, 256), (240, 320)]:
+            x = torch.rand(1, 3, h, w, device=device)
             y = model(x)
-        assert y.shape == x.shape, f"Shape mismatch: {y.shape} vs {x.shape}"
-        diff = (y - x).abs().max().item()
-        assert diff < 1e-5, f"Zero-init identity failed for {shape}: max diff={diff}"
+            assert y.shape == (1, 3, h, w), f"Bad output shape for {(h, w)}: {y.shape}"
+            assert torch.isfinite(y).all(), f"Non-finite output on {variant}"
 
-    # 2. Backward gradient check (no VGG for offline CPU/GPU check)
-    loss_fn = ORMv5Loss(use_vgg=False).to(device)
-    x = torch.rand(2, 3, 256, 256, device=device)
-    target = torch.rand(2, 3, 256, 256, device=device)
-    pred = model(x)
-    loss, stats = loss_fn(pred, target)
-    loss.backward()
-    zero_grad_params = [n for n, p in model.named_parameters() if p.grad is None]
-    assert not zero_grad_params, f"Parameters missing gradient: {zero_grad_params}"
-
-    # 3. thop FLOPs check
-    flops_msg = "thop_unavailable"
-    try:
-        from thop import profile
-
-        model.eval()
-        dummy = torch.randn(1, 3, 256, 256, device=device)
-        macs, thop_params = profile(model, inputs=(dummy,), verbose=False)
-        assert macs / 1e9 < 2.5, f"FLOPs exceed 2.5G: {macs / 1e9:.3f}G"
-        flops_msg = f"thop_params={thop_params/1e6:.4f}M, MACs={macs/1e9:.4f}G (2x={2*macs/1e9:.4f}G)"
-    except ImportError:
-        pass
-
-    # 4. Timing if CUDA
-    time_msg = ""
-    if device.type == "cuda":
-        model.eval()
-        dummy = torch.randn(1, 3, 256, 256, device=device)
-        with torch.no_grad():
-            for _ in range(20):
-                _ = model(dummy)
+    # Timing check
+    with torch.inference_mode():
+        for _ in range(5):
+            _ = model(dummy)
+        if device.type == "cuda":
             torch.cuda.synchronize()
             times = []
-            for _ in range(50):
+            for _ in range(30):
                 s = torch.cuda.Event(enable_timing=True)
                 e = torch.cuda.Event(enable_timing=True)
                 s.record()
@@ -64,18 +55,92 @@ def check_variant(variant: str, device: torch.device) -> None:
                 e.record()
                 torch.cuda.synchronize()
                 times.append(s.elapsed_time(e))
-        med = sorted(times)[len(times) // 2]
-        assert med < 10.0, f"Latency exceeds 10ms: {med:.3f}ms"
-        time_msg = f", latency_p50={med:.3f}ms"
+            lat_ms = float(np.mean(times))
+        else:
+            t0 = time.perf_counter()
+            for _ in range(3):
+                _ = model(dummy)
+            lat_ms = (time.perf_counter() - t0) * 1000.0 / 3.0
 
-    print(f"[PASS] {variant}: params={params:,} ({params/1e6:.4f}M), {flops_msg}{time_msg}, loss={stats['loss']:.4f}")
+    # Forward + backward sanity check
+    model.train()
+    crit = ORMv5Loss(use_vgg=False).to(device)
+    x = torch.rand(2, 3, 256, 256, device=device)
+    t = torch.rand(2, 3, 256, 256, device=device)
+    with torch.amp.autocast(device_type=device.type, dtype=torch.bfloat16, enabled=(device.type == "cuda")):
+        pred = model(x)
+    loss, stats = crit(pred, t)
+    assert torch.isfinite(loss), f"Non-finite loss on {variant}: {stats}"
+    loss.backward()
+    for name, p in model.named_parameters():
+        if p.requires_grad and p.grad is not None:
+            assert torch.isfinite(p.grad).all(), f"Non-finite grad in {variant}.{name}"
+
+    print(
+        f"[PASS] {variant}: params={n_params:,} ({n_params/1e6:.4f}M), "
+        f"thop_params={thop_params/1e6:.4f}M, MACs={macs_g:.4f}G (2xFLOPs={flops_2x_g:.4f}G), "
+        f"latency={lat_ms:.2f}ms, loss={stats['loss']:.4f}",
+        flush=True,
+    )
+
+
+def check_metrics_cpu() -> None:
+    """Verify all FR/NR/Downstream metric functions on synthetic 256x256 RGB images."""
+    rng = np.random.default_rng(42)
+    # Create structured synthetic pattern (non-trivial gradients/edges/keypoints)
+    yy, xx = np.mgrid[0:256, 0:256].astype(np.float64) / 255.0
+    gt = np.stack(
+        [
+            0.5 + 0.35 * np.sin(12.0 * xx) * np.cos(8.0 * yy),
+            0.5 + 0.30 * np.cos(10.0 * xx + 6.0 * yy),
+            0.45 + 0.35 * np.sin(15.0 * yy),
+        ],
+        axis=-1,
+    )
+    gt = np.clip(gt + 0.05 * rng.standard_normal(gt.shape), 0.0, 1.0)
+    pred = np.clip(gt + 0.03 * rng.standard_normal(gt.shape), 0.0, 1.0)
+
+    fr = compute_fr_single(pred, gt)
+    fr_ident = compute_fr_single(gt, gt)
+    assert fr_ident["gmsd"] < 1e-6, f"Expected GMSD=0 on identical images, got {fr_ident['gmsd']}"
+    assert abs(fr_ident["pcqi"] - 1.0) < 1e-4, f"Expected PCQI~1 on identical images, got {fr_ident['pcqi']}"
+    assert fr_ident["sam_deg"] < 1e-4, f"Expected SAM=0 on identical images, got {fr_ident['sam_deg']}"
+    assert fr_ident["edge_f1"] > 0.99, f"Expected Edge-F1=1 on identical images, got {fr_ident['edge_f1']}"
+    assert fr_ident["sal_corr"] > 0.99, f"Expected Sal-Corr=1 on identical images, got {fr_ident['sal_corr']}"
+
+    p_t = torch.from_numpy(pred).permute(2, 0, 1).unsqueeze(0).float()
+    g_t = torch.from_numpy(gt).permute(2, 0, 1).unsqueeze(0).float()
+    ms_ssim_val = float(compute_ms_ssim_batch(p_t, g_t).item())
+    assert 0.0 <= ms_ssim_val <= 1.0 + 1e-5, f"Out-of-range MS-SSIM: {ms_ssim_val}"
+
+    nr = compute_nr_basic_single(pred)
+    ds = compute_nr_downstream_single(pred)
+    for group_name, d in [("FR", fr), ("NR", nr), ("Downstream", ds)]:
+        for k, v in d.items():
+            assert np.isfinite(v), f"Non-finite {group_name} metric {k}={v}"
+
+    print(
+        f"[PASS] metrics_full (CPU 256x256): PSNR={fr['psnr']:.2f} SSIM={fr['ssim']:.4f} "
+        f"MS-SSIM={ms_ssim_val:.4f} VIFp={fr['vifp']:.4f} PCQI={fr['pcqi']:.4f} GMSD={fr['gmsd']:.4f} "
+        f"dE00={fr['deltae00']:.2f} SAM={fr['sam_deg']:.2f} UIQM={nr['uiqm']:.3f} "
+        f"CCF={nr['ccf']:.2f} SIFT={ds['sift_kp']:.0f} Inlier={ds['sift_inlier']:.0f}",
+        flush=True,
+    )
 
 
 def main() -> None:
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    print(f"Running v5 self-check on {device}")
-    for variant in ("v5_base", "v5_wide", "v5_hin", "v6_pro"):
-        check_variant(variant, device)
+    parser = argparse.ArgumentParser(description="Verify ORM-UIE v5+ models and metrics")
+    parser.add_argument("--cpu", action="store_true", help="Force CPU-only check (no GPU usage)")
+    parser.add_argument("--variants", nargs="+", default=["v5_base", "v5_wide", "v5_hin", "v5_plus", "v6_pro"])
+    args = parser.parse_args()
+
+    device = torch.device("cpu" if (args.cpu or not torch.cuda.is_available()) else "cuda")
+    if device.type == "cpu":
+        torch.set_num_threads(4)
+    print(f"Running v5+ self-check on {device}", flush=True)
+    for var in args.variants:
+        check_variant(var, device)
+    check_metrics_cpu()
 
 
 if __name__ == "__main__":

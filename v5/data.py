@@ -18,18 +18,57 @@ IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff")
 DATASET_TEST_CONFIG: Dict[str, Dict[str, object]] = {
     "UIEB": {"size": 256, "resize": True},
     "LSUI": {"size": 256, "resize": True},
-    "UFO": {"size": 256, "resize": False},
-    "EUVP-s": {"size": 256, "resize": False},
-    "EUVP-d": {"size": 256, "resize": False},
+    "UFO": {"size": 256, "resize": True},
+    "EUVP-s": {"size": 256, "resize": True},
+    "EUVP-d": {"size": 256, "resize": True},
 }
 
 
 def _is_image(name: str) -> bool:
-    return name.lower().endswith(IMAGE_EXTS)
+    return not name.startswith(".") and name.lower().endswith(IMAGE_EXTS)
 
 
-def _list_images(folder: Path) -> List[Path]:
-    return sorted(p for p in folder.iterdir() if p.is_file() and _is_image(p.name))
+def _list_images(folder: Path, recursive: bool = False) -> List[Path]:
+    if not folder.exists():
+        return []
+    if not recursive:
+        return sorted(p for p in folder.iterdir() if p.is_file() and _is_image(p.name))
+    found: List[Path] = []
+    for root_dir, dirnames, filenames in os.walk(folder):
+        dirnames[:] = sorted(d for d in dirnames if not d.startswith("."))
+        for fn in sorted(filenames):
+            if _is_image(fn):
+                found.append(Path(root_dir) / fn)
+    return sorted(found)
+
+
+def resolve_nr_image_paths(root: str | Path, dataset: str) -> List[Path]:
+    """Auto-discover non-reference test images for CH60, U45, SQUID, etc."""
+    ds_root = Path(root) / dataset
+    candidates = [
+        ds_root / "test",
+        ds_root / "sample" / "image",
+        ds_root / "images" / "test",
+        ds_root / "images",
+        ds_root / "image",
+        ds_root,
+    ]
+    for cand in candidates:
+        imgs = _list_images(cand, recursive=False)
+        if imgs:
+            return imgs
+    imgs = _list_images(ds_root, recursive=True)
+    if imgs:
+        return imgs
+    raise RuntimeError(f"No images found for NR dataset '{dataset}' under {ds_root}")
+
+
+def resolve_duo_paths(root: str | Path) -> Tuple[Path, Path]:
+    """Return (test_image_dir, instances_test_json) for DUO detection benchmark."""
+    duo_root = Path(root) / "DUO"
+    img_dir = duo_root / "images" / "test"
+    ann_path = duo_root / "annotations" / "instances_test.json"
+    return img_dir, ann_path
 
 
 class PairedUnderwaterDataset(Dataset):
@@ -50,6 +89,7 @@ class PairedUnderwaterDataset(Dataset):
         cfg = DATASET_TEST_CONFIG[dataset]
         self.size = int(cfg["size"])
         self.resize = bool(cfg["resize"])
+        self._jitter_enabled = torch.ones(1, dtype=torch.uint8).share_memory_()
 
         split_dir = Path(root) / dataset / split
         in_paths = _list_images(split_dir / "input")
@@ -90,14 +130,18 @@ class PairedUnderwaterDataset(Dataset):
             tar = tar.resize((self.size, self.size), Image.BILINEAR)
         return inp, tar, ip.name
 
+    def set_clean_mode(self, enabled: bool) -> None:
+        """Disable scale jitter in the final clean fine-tuning tail (worker-safe)."""
+        self._jitter_enabled[0] = 0 if enabled else 1
+
     def __getitem__(self, idx: int):
         inp, tar, name = self._load_pair(idx)
 
         if self.train:
-            # Mild scale jitter on resized datasets (50% full 256x256, 50% crop [0.85, 1.0])
-            if self.resize and random.random() < 0.5:
+            # Mild scale jitter on resized datasets (50% full 256x256, 50% crop [0.80, 1.0])
+            if self.resize and int(self._jitter_enabled[0].item()) == 1 and random.random() < 0.5:
                 w, h = inp.size
-                scale = random.uniform(0.85, 1.0)
+                scale = random.uniform(0.80, 1.0)
                 cw, ch = max(64, int(round(w * scale))), max(64, int(round(h * scale)))
                 x0 = random.randint(0, w - cw)
                 y0 = random.randint(0, h - ch)
@@ -110,7 +154,6 @@ class PairedUnderwaterDataset(Dataset):
             if random.random() < 0.5:
                 inp = ImageOps.flip(inp)
                 tar = ImageOps.flip(tar)
-            # Only apply 90/270 rotation when square (avoid swapping WxH on 320x240 UFO/EUVP-s)
             if inp.size[0] == inp.size[1]:
                 k = random.randint(0, 3)
                 if k > 0:
@@ -125,16 +168,22 @@ class PairedUnderwaterDataset(Dataset):
 
 
 class NonRefUnderwaterDataset(Dataset):
-    """Non-reference dataset reading <root>/<dataset>/test (CH60, U45)."""
+    """Non-reference dataset supporting CH60, U45, and SQUID under unified 256x256 protocol."""
 
-    def __init__(self, root: str | Path, dataset: str, short_side: int = 256, resize: bool = True):
+    def __init__(
+        self,
+        root: str | Path,
+        dataset: str,
+        size: int = 256,
+        resize: bool = True,
+        resize_mode: str = "square",
+    ):
         super().__init__()
-        test_dir = Path(root) / dataset / "test"
-        self.paths = _list_images(test_dir)
-        if not self.paths:
-            raise RuntimeError(f"No images found in {test_dir}")
-        self.short_side = short_side
-        self.resize = resize
+        self.dataset = dataset
+        self.paths = resolve_nr_image_paths(root, dataset)
+        self.size = int(size)
+        self.resize = bool(resize)
+        self.resize_mode = resize_mode
 
     def __len__(self) -> int:
         return len(self.paths)
@@ -143,14 +192,17 @@ class NonRefUnderwaterDataset(Dataset):
         path = self.paths[idx]
         img = Image.open(path).convert("RGB")
         if self.resize:
-            w, h = img.size
-            if w < h:
-                new_w = self.short_side
-                new_h = int(h * self.short_side / w)
+            if self.resize_mode == "square":
+                img = img.resize((self.size, self.size), Image.BILINEAR)
             else:
-                new_h = self.short_side
-                new_w = int(w * self.short_side / h)
-            img = img.resize((new_w, new_h), Image.BILINEAR)
+                w, h = img.size
+                if w < h:
+                    new_w = self.size
+                    new_h = int(h * self.size / w)
+                else:
+                    new_h = self.size
+                    new_w = int(w * self.size / h)
+                img = img.resize((new_w, new_h), Image.BILINEAR)
         return TF.to_tensor(img), path.name
 
 

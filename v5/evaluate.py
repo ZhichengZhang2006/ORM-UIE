@@ -1,9 +1,14 @@
-"""Unified evaluation & benchmark scorecard for ORM-UIE v5.
+"""Unified 43-metric evaluation & benchmark scorecard for ORM-UIE v5+.
 
-Directly imports MambaCue's Evaluator and URanker for 100% aligned protocol
-across the 5 full-reference datasets (UIEB, LSUI, UFO, EUVP-s, EUVP-d),
-2 non-reference datasets (CH60, U45), thop Params/FLOPs, GPU latency, and
-C60 SIFT keypoints.
+Evaluates under unified 256x256 RGB [0,1] protocol:
+- 5 Full-Reference datasets: UIEB (89), LSUI (428), UFO (120), EUVP-s (219), EUVP-d (555)
+  -> 12 FR metrics + 13 NR metrics + 2 FR downstream metrics (Edge-F1, Sal-Corr)
+- 3 No-Reference datasets: CH60 (60), U45 (45), SQUID (221)
+  -> 13 NR metrics + 7 NR downstream metrics (SIFT/ORB/AKAZE/Match/Inlier/Canny/Sal-Contrast)
+- Optional DUO marine object detection (1,111 test images, frozen YOLO11 detector)
+  -> mAP@0.50, mAP@0.50:0.95, mAP@0.75, P/R/F1 (@0.25) + 4 per-class AP@50
+- 3 Computational Efficiency metrics:
+  -> Params (M), FLOPs (G, thop 2xMACs), Runtime (s/img, 1x3x256x256 FP32 30-run sync avg)
 """
 
 from __future__ import annotations
@@ -12,27 +17,31 @@ import argparse
 import json
 import os
 import sys
-import time
 from pathlib import Path
 from typing import Dict, List, Optional
 
-import cv2
 import numpy as np
 import torch
-from skimage.color import deltaE_ciede2000, rgb2lab
-from skimage.metrics import structural_similarity
-from thop import profile
 from torch.utils.data import DataLoader
 
 from .data import NonRefUnderwaterDataset, PairedUnderwaterDataset
+from .losses import box5_ssim
+from .metrics_full import (
+    DEFAULT_DUO_DETECTOR,
+    DEFAULT_VGG16_PATH,
+    LPIPSVGGMetric,
+    MAMBACUE_ROOT,
+    benchmark_efficiency_30,
+    compute_fr_single,
+    compute_ms_ssim_batch,
+    compute_nr_basic_single,
+    compute_nr_downstream_single,
+    evaluate_duo_detection,
+)
 from .model import build_v5_model
 
 
-MAMBACUE_ROOT = Path("/home/user/MambaCue")
-
-
-# Full benchmark table extracted from user's Excel sheets (Sheet1, Sheet2, Sheet4, Sheet6)
-# Format per metric: (higher_is_better: bool, {model_name: value})
+# Full 33-metric peer benchmark table extracted from UIE-data.xlsx (Sheet1, Sheet2, Sheet4, Sheet6)
 BENCHMARK_TABLE = {
     # Sheet 1: UIEB
     "UIEB_SSIM": (True, {"WWE-UIE": 0.9159, "Phaseformer": 0.9133, "CDF-UIE": 0.817281, "SS-UIE": 0.8603, "AquaClarity": 0.912, "CCL-Net": 0.866301, "FDCE-Net": 0.900528, "WaterNet": 0.8902, "SFG-Net": 0.6476, "MambaCue": 0.9245}),
@@ -79,17 +88,67 @@ BENCHMARK_TABLE = {
 }
 
 
-def _import_mambacue():
+def _try_import_mambacue():
+    if not MAMBACUE_ROOT.exists():
+        return None, None, None, None, None
     if str(MAMBACUE_ROOT) not in sys.path:
         sys.path.insert(0, str(MAMBACUE_ROOT))
-    from utils.metrics import Evaluator
-    from utils.uranker.uranker_utils import build_model as build_uranker, get_option
-    return Evaluator, build_uranker, get_option
+    try:
+        from utils.metrics import calculate_niqe, get_uciqe, preprocessing  # type: ignore
+        from utils.uranker.uranker_utils import build_model as build_uranker, get_option  # type: ignore
+        return calculate_niqe, get_uciqe, preprocessing, build_uranker, get_option
+    except Exception:
+        return None, None, None, None, None
+
+
+class MambaCueNRContext:
+    """Lazy loader for MambaCue's NIQE, UCIQE, and GPU URanker."""
+
+    def __init__(self, device: torch.device):
+        self.device = device
+        (
+            self.calculate_niqe,
+            self.get_uciqe,
+            self.uranker_preprocess,
+            build_uranker,
+            get_option,
+        ) = _try_import_mambacue()
+        self.uranker = None
+        if build_uranker is not None and get_option is not None and device.type == "cuda":
+            orig_cwd = os.getcwd()
+            try:
+                os.chdir(str(MAMBACUE_ROOT))
+                options = get_option(str(MAMBACUE_ROOT / "utils/uranker/URanker.yaml"))
+                options["model"]["resume_ckpt_path"] = str(MAMBACUE_ROOT / "utils/uranker/URanker_ckpt.pth")
+                self.uranker = build_uranker(options["model"]).to(device).eval()
+                for p in self.uranker.parameters():
+                    p.requires_grad = False
+            finally:
+                os.chdir(orig_cwd)
+
+    def niqe_single(self, rgb01: np.ndarray) -> float:
+        if self.calculate_niqe is None:
+            return float("nan")
+        orig_cwd = os.getcwd()
+        try:
+            os.chdir(str(MAMBACUE_ROOT))
+            bgr255 = rgb01[:, :, ::-1] * 255.0
+            return float(self.calculate_niqe(bgr255))
+        finally:
+            os.chdir(orig_cwd)
+
+    @torch.inference_mode()
+    def uranker_single(self, pred_chw: torch.Tensor) -> float:
+        if self.uranker is None or self.uranker_preprocess is None:
+            return float("nan")
+        batch = pred_chw.unsqueeze(0).to(self.device)
+        ur_in = self.uranker_preprocess(batch)
+        return float(self.uranker(**ur_in)["final_result"].squeeze(-1).squeeze(-1).sum().item())
 
 
 def load_v5_checkpoint(ckpt_path: Path, variant: Optional[str] = None, use_raw: bool = False):
     ckpt = torch.load(ckpt_path, map_location="cpu")
-    var = variant or ckpt.get("variant", "v5_base")
+    var = variant or ckpt.get("variant", "v5_plus")
     model = build_v5_model(var)
     if use_raw and "model" in ckpt:
         state = ckpt["model"]
@@ -100,151 +159,113 @@ def load_v5_checkpoint(ckpt_path: Path, variant: Optional[str] = None, use_raw: 
     else:
         state = ckpt
     model.load_state_dict(state, strict=True)
+    model.eval()
     return model, var
 
 
 @torch.inference_mode()
-def evaluate_fr(model, data_root: Path, dataset: str, device: torch.device) -> Dict[str, float]:
-    Evaluator, _, _ = _import_mambacue()
-    evaluator = Evaluator(full_reference=True)
+def _forward_with_tta(model: torch.nn.Module, raw: torch.Tensor, tta: bool = False) -> torch.Tensor:
+    if not tta:
+        return model(raw).float().clamp(0.0, 1.0)
+    preds = []
+    for k in range(4):
+        rot = torch.rot90(raw, k, dims=(-2, -1))
+        out = model(rot).float()
+        preds.append(torch.rot90(out, -k, dims=(-2, -1)))
+        rot_f = torch.flip(rot, dims=(-1,))
+        out_f = model(rot_f).float()
+        preds.append(torch.rot90(torch.flip(out_f, dims=(-1,)), -k, dims=(-2, -1)))
+    return torch.stack(preds, dim=0).mean(dim=0).clamp(0.0, 1.0)
+
+
+@torch.inference_mode()
+def evaluate_fr_full(
+    model: torch.nn.Module,
+    data_root: Path,
+    dataset: str,
+    device: torch.device,
+    lpips_metric: LPIPSVGGMetric,
+    nr_ctx: MambaCueNRContext,
+    tta: bool = False,
+) -> Dict[str, float]:
+    """Evaluate 12 FR + 13 NR + 2 FR-Downstream metrics on a paired test split at 256x256."""
     ds = PairedUnderwaterDataset(data_root, dataset, "test", train=False, preload=False)
-    loader = DataLoader(ds, batch_size=4, shuffle=False, num_workers=2)
-    model.eval()
+    loader = DataLoader(ds, batch_size=8, shuffle=False, num_workers=2)
 
-    ssims_g11 = []
-    delta_es = []
+    accum: Dict[str, float] = {}
+    n_total = 0
+
     for raw, target, _ in loader:
-        raw_dev = raw.to(device)
-        pred = model(raw_dev).float().clamp(0.0, 1.0)
-        pred_np = pred.cpu().numpy().astype(np.float32).transpose(0, 2, 3, 1)
-        targ_np = target.numpy().astype(np.float32).transpose(0, 2, 3, 1)
-        evaluator.evaluation(pred_np, targ_np)
+        raw = raw.to(device)
+        target = target.to(device)
+        pred = _forward_with_tta(model, raw, tta=tta)
+        b = raw.shape[0]
+        n_total += b
 
-        for p_img, t_img in zip(pred_np, targ_np):
-            ssims_g11.append(
-                float(
-                    structural_similarity(
-                        t_img,
-                        p_img,
-                        data_range=1.0,
-                        channel_axis=-1,
-                        gaussian_weights=True,
-                        sigma=1.5,
-                        use_sample_covariance=False,
-                        win_size=11,
-                    )
-                )
-            )
-            delta_es.append(float(deltaE_ciede2000(rgb2lab(p_img), rgb2lab(t_img)).mean()))
+        ms_ssim_vals = compute_ms_ssim_batch(pred, target).cpu().numpy()
+        lpips_vals = lpips_metric(pred, target).cpu().numpy()
+        box5_val = float(box5_ssim(pred, target).item()) * b
+        accum["ssim_box5"] = accum.get("ssim_box5", 0.0) + box5_val
 
-    res = evaluator.get_results()
-    res["ssim_gauss11"] = float(np.mean(ssims_g11))
-    res["deltae00"] = float(np.mean(delta_es))
-    res["count"] = len(ds)
-    return res
+        pred_np = pred.permute(0, 2, 3, 1).cpu().numpy()
+        targ_np = target.permute(0, 2, 3, 1).cpu().numpy()
 
+        for i in range(b):
+            fr = compute_fr_single(pred_np[i], targ_np[i])
+            fr["ms_ssim"] = float(ms_ssim_vals[i])
+            fr["lpips_vgg"] = float(lpips_vals[i])
+            nr = compute_nr_basic_single(pred_np[i], uciqe_fn=nr_ctx.get_uciqe)
+            nr["niqe"] = nr_ctx.niqe_single(pred_np[i])
+            nr["uranker"] = nr_ctx.uranker_single(pred[i])
+            for k, v in {**fr, **nr}.items():
+                accum[k] = accum.get(k, 0.0) + float(v)
 
-@torch.inference_mode()
-def evaluate_nr(model, data_root: Path, dataset: str, device: torch.device) -> Dict[str, float]:
-    _, build_uranker, get_option = _import_mambacue()
-    from utils.metrics import getEntropy, getNIQE, getUCIQE, getUIQM, preprocessing
-
-    prev_cwd = Path.cwd()
-    os.chdir(MAMBACUE_ROOT)
-    try:
-        options = get_option(str(MAMBACUE_ROOT / "utils/uranker/URanker.yaml"))
-        options["model"]["resume_ckpt_path"] = str(MAMBACUE_ROOT / "utils/uranker/URanker_ckpt.pth")
-        uranker_model = build_uranker(options["model"]).to(device).eval()
-
-        ds = NonRefUnderwaterDataset(data_root, dataset, short_side=256, resize=True)
-        loader = DataLoader(ds, batch_size=1, shuffle=False, num_workers=1)
-        model.eval()
-
-        sift_unlim = cv2.SIFT_create()
-        sift_512 = cv2.SIFT_create(nfeatures=512)
-        kp_pred_unlim, kp_raw_unlim, kp_pred_512, kp_raw_512 = [], [], [], []
-        uciqe_sum = 0.0
-        niqe_sum = 0.0
-        uranker_sum = 0.0
-        entropy_sum = 0.0
-        uiqm_sum = 0.0
-        count = 0
-
-        for raw, _ in loader:
-            raw_dev = raw.to(device)
-            pred = model(raw_dev).float().clamp(0.0, 1.0)
-            pred_np = pred.cpu().numpy().astype(np.float32).transpose(0, 2, 3, 1)
-
-            uciqe_sum += getUCIQE(pred_np)
-            niqe_sum += getNIQE(pred_np)
-            entropy_sum += getEntropy(pred_np)
-            uiqm_sum += getUIQM(pred_np)
-            ur_in = preprocessing(pred)
-            uranker_sum += float(uranker_model(**ur_in)["final_result"].squeeze(-1).squeeze(-1).sum().item())
-            count += pred.shape[0]
-
-            raw_np = raw.numpy().astype(np.float32).transpose(0, 2, 3, 1)[0]
-            p_u8 = np.rint(pred_np[0] * 255.0).astype(np.uint8)
-            r_u8 = np.rint(raw_np * 255.0).astype(np.uint8)
-            p_gray = cv2.cvtColor(p_u8, cv2.COLOR_RGB2GRAY)
-            r_gray = cv2.cvtColor(r_u8, cv2.COLOR_RGB2GRAY)
-
-            kp_pred_unlim.append(len(sift_unlim.detect(p_gray, None)))
-            kp_raw_unlim.append(len(sift_unlim.detect(r_gray, None)))
-            kp_pred_512.append(len(sift_512.detect(p_gray, None)))
-            kp_raw_512.append(len(sift_512.detect(r_gray, None)))
-
-        return {
-            "uciqe": float(uciqe_sum / count),
-            "niqe": float(niqe_sum / count),
-            "uranker": float(uranker_sum / count),
-            "entropy": float(entropy_sum / count),
-            "uiqm": float(uiqm_sum / count),
-            "keypoints_unlim": float(np.mean(kp_pred_unlim)),
-            "keypoints_raw_unlim": float(np.mean(kp_raw_unlim)),
-            "keypoints_512": float(np.mean(kp_pred_512)),
-            "keypoints_raw_512": float(np.mean(kp_raw_512)),
-            "count": int(len(ds)),
-        }
-    finally:
-        os.chdir(prev_cwd)
+    result = {k: float(v / max(1, n_total)) for k, v in accum.items()}
+    result["count"] = n_total
+    result["lpips_mode"] = lpips_metric.mode
+    return result
 
 
 @torch.inference_mode()
-def benchmark_efficiency(model, device: torch.device, size: int = 256) -> Dict[str, float]:
-    model.eval()
-    dummy = torch.randn(1, 3, size, size, device=device)
-    macs, params = profile(model, inputs=(dummy,), verbose=False)
+def evaluate_nr_full(
+    model: torch.nn.Module,
+    data_root: Path,
+    dataset: str,
+    device: torch.device,
+    nr_ctx: MambaCueNRContext,
+    nr_size: int = 256,
+    nr_resize_mode: str = "square",
+    tta: bool = False,
+) -> Dict[str, float]:
+    """Evaluate 13 NR + 7 NR-Downstream metrics on CH60 / U45 / SQUID."""
+    ds = NonRefUnderwaterDataset(data_root, dataset, size=nr_size, resize=True, resize_mode=nr_resize_mode)
+    loader = DataLoader(ds, batch_size=1, shuffle=False, num_workers=2)
 
-    # Warmup & CUDA event timing (FP32 batch=1)
-    for _ in range(25):
-        _ = model(dummy)
-    if device.type == "cuda":
-        torch.cuda.synchronize()
-        times = []
-        for _ in range(100):
-            s = torch.cuda.Event(enable_timing=True)
-            e = torch.cuda.Event(enable_timing=True)
-            s.record()
-            _ = model(dummy)
-            e.record()
-            torch.cuda.synchronize()
-            times.append(s.elapsed_time(e) / 1000.0)
-    else:
-        times = []
-        for _ in range(20):
-            t0 = time.perf_counter()
-            _ = model(dummy)
-            times.append(time.perf_counter() - t0)
+    accum: Dict[str, float] = {}
+    n_total = 0
 
-    return {
-        "params": int(params),
-        "params_M": float(params / 1e6),
-        "macs_G": float(macs / 1e9),
-        "flops_2x_G": float(2.0 * macs / 1e9),
-        "runtime_median_s": float(np.median(times)),
-        "runtime_mean_s": float(np.mean(times)),
-    }
+    for raw, _ in loader:
+        raw = raw.to(device)
+        pred = _forward_with_tta(model, raw, tta=tta)
+        pred_np = pred[0].permute(1, 2, 0).cpu().numpy()
+        raw_np = raw[0].permute(1, 2, 0).cpu().numpy()
+
+        nr = compute_nr_basic_single(pred_np, uciqe_fn=nr_ctx.get_uciqe)
+        nr["niqe"] = nr_ctx.niqe_single(pred_np)
+        nr["uranker"] = nr_ctx.uranker_single(pred[0])
+
+        ds_enh = compute_nr_downstream_single(pred_np)
+        ds_raw = compute_nr_downstream_single(raw_np)
+        ds_enh["raw_sift_kp"] = ds_raw["sift_kp"]
+        ds_enh["raw_sift_kp_512"] = ds_raw["sift_kp_512"]
+
+        for k, v in {**nr, **ds_enh}.items():
+            accum[k] = accum.get(k, 0.0) + float(v)
+        n_total += 1
+
+    result = {k: float(v / max(1, n_total)) for k, v in accum.items()}
+    result["count"] = n_total
+    return result
 
 
 def compute_scorecard(metrics_map: Dict[str, float]) -> Dict[str, object]:
@@ -255,6 +276,8 @@ def compute_scorecard(metrics_map: Dict[str, float]) -> Dict[str, object]:
         if metric_key not in metrics_map:
             continue
         ours = metrics_map[metric_key]
+        if not np.isfinite(ours):
+            continue
         peers = list(table_vals.values())
         if hib:
             rank = 1 + sum(1 for v in peers if v > ours)
@@ -288,39 +311,153 @@ def compute_scorecard(metrics_map: Dict[str, float]) -> Dict[str, object]:
     }
 
 
+def _fmt(val: object, prec: int = 4) -> str:
+    if isinstance(val, (int, float)) and np.isfinite(val):
+        return f"{val:.{prec}f}"
+    return "N/A"
+
+
+def build_markdown_report(
+    eff: Dict[str, float],
+    fr_results: Dict[str, Dict[str, float]],
+    nr_results: Dict[str, Dict[str, float]],
+    duo_results: Optional[Dict[str, float]],
+    scorecard: Dict[str, object],
+    variant_name: str,
+) -> str:
+    lines = [
+        f"# ORM-UIE ({variant_name}) Full 43-Metric Evaluation Report",
+        "",
+        "## 1. Computational Efficiency (1x3x256x256 FP32, 30-run sync avg)",
+        f"- **Params**: {eff['params_M']:.4f}M ({eff['params']:,}; thop: {eff['thop_params_M']:.4f}M)",
+        f"- **FLOPs (thop 2xMACs)**: {eff['flops_G']:.4f}G (MACs: {eff['macs_G']:.4f}G)",
+        f"- **Runtime**: {eff['runtime_mean_s']:.4f}s/img (median: {eff['runtime_median_s']:.4f}s, FPS: {eff['fps']:.1f})",
+        "",
+        "## 2. Benchmark Peer Scorecard (33 Metrics)",
+        f"- **Rank 1**: {scorecard['rank1_count']}/{scorecard['evaluated_metrics']} ({scorecard['rank1_pct']:.1f}%)",
+        f"- **Top 3**: {scorecard['top3_count']}/{scorecard['evaluated_metrics']} ({scorecard['top3_pct']:.1f}%)",
+        "",
+        "| Metric | Ours | Best Peer | Rank |",
+        "|---|---:|---:|---:|",
+    ]
+    for r in scorecard["rows"]:
+        lines.append(f"| {r['metric']} | {r['ours']:.4f} | {r['best_peer']:.4f} | {r['rank']}/{r['total']} |")
+
+    if fr_results:
+        lines += [
+            "",
+            "## 3. Full-Reference Metrics (12 FR + 2 FR-Downstream, 256x256 RGB [0,1])",
+            "| Dataset | N | PSNR↑ | MSE↓ | MAE↓ | SSIM(M5)↑ | SSIM(G11)↑ | SSIM(B5)↑ | MS-SSIM↑ | LPIPS↓ | VIFp↑ | PCQI↑ | GMSD↓ | dE00↓ | dE76↓ | SAM(°)↓ | Edge-F1↑ | Sal-Corr↑ |",
+            "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+        ]
+        for ds, r in fr_results.items():
+            lines.append(
+                f"| {ds} | {int(r['count'])} | {_fmt(r['psnr'])} | {_fmt(r['mse'], 2)} | {_fmt(r['mae'], 2)} | "
+                f"{_fmt(r['ssim'])} | {_fmt(r['ssim_gauss11'])} | {_fmt(r['ssim_box5'])} | {_fmt(r['ms_ssim'])} | "
+                f"{_fmt(r['lpips_vgg'])} | {_fmt(r['vifp'])} | {_fmt(r['pcqi'])} | {_fmt(r['gmsd'])} | "
+                f"{_fmt(r['deltae00'], 3)} | {_fmt(r['deltae76'], 3)} | {_fmt(r['sam_deg'], 3)} | "
+                f"{_fmt(r['edge_f1'])} | {_fmt(r['sal_corr'])} |"
+            )
+
+    all_nr_tables: List[tuple[str, Dict[str, float]]] = []
+    for ds, r in nr_results.items():
+        all_nr_tables.append((ds, r))
+    for ds, r in fr_results.items():
+        all_nr_tables.append((f"{ds} (FR)", r))
+
+    if all_nr_tables:
+        lines += [
+            "",
+            "## 4. No-Reference Image Quality Metrics (13 NR Metrics)",
+            "| Dataset | N | UIQM↑ | UICM↑ | UISM↑ | UIConM↑ | UCIQE↑ | CCF↑ | NIQE↓ | URanker↑ | Entropy↑ | AG↑ | SF↑ | Colorfulness↑ | RMS-C↑ |",
+            "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+        ]
+        for label, r in all_nr_tables:
+            lines.append(
+                f"| {label} | {int(r['count'])} | {_fmt(r['uiqm'])} | {_fmt(r['uicm'], 3)} | {_fmt(r['uism'], 3)} | "
+                f"{_fmt(r['uiconm'], 3)} | {_fmt(r['uciqe'])} | {_fmt(r['ccf'], 3)} | {_fmt(r['niqe'])} | "
+                f"{_fmt(r['uranker'])} | {_fmt(r['entropy'])} | {_fmt(r['ag'], 3)} | {_fmt(r['sf'], 3)} | "
+                f"{_fmt(r['colorfulness'], 2)} | {_fmt(r['rms_contrast'], 2)} |"
+            )
+
+    if nr_results:
+        lines += [
+            "",
+            "## 5. Downstream Vision Tasks — Feature / Edge / Saliency (CH60, U45, SQUID)",
+            "| Dataset | N | SIFT-KP↑ | SIFT-512↑ | ORB-KP↑ | AKAZE-KP↑ | SIFT-Match↑ | SIFT-Inlier↑ | Canny(%)↑ | Sal-Contrast↑ |",
+            "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+        ]
+        for ds, r in nr_results.items():
+            lines.append(
+                f"| {ds} | {int(r['count'])} | {_fmt(r['sift_kp'], 2)} | {_fmt(r['sift_kp_512'], 2)} | "
+                f"{_fmt(r['orb_kp'], 2)} | {_fmt(r['akaze_kp'], 2)} | {_fmt(r['sift_match'], 2)} | "
+                f"{_fmt(r['sift_inlier'], 2)} | {_fmt(r['canny_pct'], 2)} | {_fmt(r['sal_contrast'], 4)} |"
+            )
+
+    if duo_results:
+        lines += [
+            "",
+            "## 6. Downstream Vision Tasks — DUO Marine Object Detection (1,111 imgs, Frozen YOLO11)",
+            "| mAP@0.50↑ | mAP@0.50:0.95↑ | mAP@0.75↑ | P(@0.25)↑ | R(@0.25)↑ | F1(@0.25)↑ | AP50(holothurian) | AP50(echinus) | AP50(scallop) | AP50(starfish) |",
+            "|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+            f"| {_fmt(duo_results['duo_map50'])} | {_fmt(duo_results['duo_map50_95'])} | {_fmt(duo_results['duo_map75'])} | "
+            f"{_fmt(duo_results['duo_precision_025'])} | {_fmt(duo_results['duo_recall_025'])} | {_fmt(duo_results['duo_f1_025'])} | "
+            f"{_fmt(duo_results.get('duo_ap50_holothurian'))} | {_fmt(duo_results.get('duo_ap50_echinus'))} | "
+            f"{_fmt(duo_results.get('duo_ap50_scallop'))} | {_fmt(duo_results.get('duo_ap50_starfish'))} |",
+        ]
+
+    return "\n".join(lines) + "\n"
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Evaluate ORM-UIE v5 and compute benchmark scorecard")
+    parser = argparse.ArgumentParser(description="Evaluate ORM-UIE v5+ across all 43 metrics and SQUID/DUO")
     parser.add_argument("--data-root", default="/home/user/UnderWaterDataset")
     parser.add_argument("--ckpt-dir", type=Path, help="Directory with <dataset>/best_ema.pt checkpoints")
     parser.add_argument("--ckpt", type=Path, help="Single checkpoint path (paired with --datasets)")
     parser.add_argument("--ckpt-name", default="best_ema.pt")
     parser.add_argument("--datasets", nargs="+", default=["UIEB", "LSUI", "UFO", "EUVP-s", "EUVP-d"])
-    parser.add_argument("--nr-dataset-source", default="UIEB", help="Which trained dataset checkpoint to use for CH60/U45")
+    parser.add_argument("--nr-datasets", nargs="+", default=["CH60", "U45", "SQUID"])
+    parser.add_argument("--nr-dataset-source", default="UIEB", help="Trained dataset checkpoint used for NR & DUO")
+    parser.add_argument("--nr-size", type=int, default=256)
+    parser.add_argument("--nr-resize-mode", default="square", choices=["square", "short_side"])
     parser.add_argument("--skip-nr", action="store_true")
+    parser.add_argument("--eval-duo", action="store_true", help="Run frozen YOLO11 detection on DUO (1,111 test images)")
+    parser.add_argument("--duo-detector", type=Path, default=DEFAULT_DUO_DETECTOR)
+    parser.add_argument("--duo-imgsz", type=int, default=640)
+    parser.add_argument("--vgg16-path", type=Path, default=DEFAULT_VGG16_PATH)
+    parser.add_argument("--lpips-weights", type=Path, default=None)
     parser.add_argument("--variant", default=None)
     parser.add_argument("--use-raw", action="store_true")
+    parser.add_argument("--tta", action="store_true", help="Enable 8x dihedral geometric TTA")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     data_root = Path(args.data_root)
 
-    fr_results = {}
-    nr_results = {}
+    lpips_metric = LPIPSVGGMetric(vgg16_path=args.vgg16_path, lpips_weights_path=args.lpips_weights, device=device)
+    print(f"[Info] LPIPS mode: {lpips_metric.mode} (calibrated={lpips_metric.calibrated})", flush=True)
+    nr_ctx = MambaCueNRContext(device=device)
+
+    fr_results: Dict[str, Dict[str, float]] = {}
+    nr_results: Dict[str, Dict[str, float]] = {}
+    duo_results: Optional[Dict[str, float]] = None
     metrics_flat: Dict[str, float] = {}
-    eff = None
+    eff: Optional[Dict[str, float]] = None
+    variant_name = args.variant or "v5_plus"
 
     for ds in args.datasets:
         ckpt_path = args.ckpt if args.ckpt is not None else (args.ckpt_dir / ds / args.ckpt_name)
         model, var = load_v5_checkpoint(ckpt_path, variant=args.variant, use_raw=args.use_raw)
+        variant_name = var
         model = model.to(device)
         if eff is None:
-            eff = benchmark_efficiency(model, device, size=256)
+            eff = benchmark_efficiency_30(model, device, size=256, runs=30)
             metrics_flat["Params_M"] = eff["params_M"]
-            metrics_flat["FLOPs_G"] = eff["macs_G"]
-            metrics_flat["Runtime_s"] = eff["runtime_median_s"]
+            metrics_flat["FLOPs_G"] = eff["flops_G"]
+            metrics_flat["Runtime_s"] = eff["runtime_mean_s"]
 
-        res = evaluate_fr(model, data_root, ds, device)
+        res = evaluate_fr_full(model, data_root, ds, device, lpips_metric=lpips_metric, nr_ctx=nr_ctx, tta=args.tta)
         fr_results[ds] = res
         metrics_flat[f"{ds}_SSIM"] = res["ssim"]
         metrics_flat[f"{ds}_PSNR"] = res["psnr"]
@@ -329,63 +466,101 @@ def main() -> None:
             metrics_flat[f"{ds}_UIQM"] = res["uiqm"]
             metrics_flat[f"{ds}_UCIQE"] = res["uciqe"]
         print(
-            f"[FR {ds}] SSIM={res['ssim']:.4f} PSNR={res['psnr']:.4f} MSE={res['mse']:.2f} "
-            f"UIQM={res['uiqm']:.4f} UCIQE={res['uciqe']:.4f} (G11={res['ssim_gauss11']:.4f}, dE00={res['deltae00']:.3f})",
+            f"[FR {ds}] PSNR={res['psnr']:.4f} SSIM={res['ssim']:.4f} MS-SSIM={res['ms_ssim']:.4f} "
+            f"MSE={res['mse']:.2f} MAE={res['mae']:.2f} LPIPS={res['lpips_vgg']:.4f} "
+            f"VIFp={res['vifp']:.4f} PCQI={res['pcqi']:.4f} GMSD={res['gmsd']:.4f} "
+            f"dE00={res['deltae00']:.3f} SAM={res['sam_deg']:.3f} EdgeF1={res['edge_f1']:.4f}",
             flush=True,
         )
 
-    if not args.skip_nr:
-        nr_ckpt = args.ckpt if args.ckpt is not None else (args.ckpt_dir / args.nr_dataset_source / args.ckpt_name)
-        if nr_ckpt.exists():
-            model, _ = load_v5_checkpoint(nr_ckpt, variant=args.variant, use_raw=args.use_raw)
-            model = model.to(device)
-            for nr_ds, key_prefix in [("CH60", "C60"), ("U45", "U45")]:
-                res = evaluate_nr(model, data_root, nr_ds, device)
-                nr_results[nr_ds] = res
-                metrics_flat[f"{key_prefix}_UCIQE"] = res["uciqe"]
-                metrics_flat[f"{key_prefix}_NIQE"] = res["niqe"]
-                metrics_flat[f"{key_prefix}_Uranker"] = res["uranker"]
-                metrics_flat[f"{key_prefix}_Entropy"] = res["entropy"]
-                metrics_flat[f"{key_prefix}_UIQM"] = res["uiqm"]
-                if key_prefix == "C60":
-                    metrics_flat["Keypoints"] = res["keypoints_512"]
-                print(
-                    f"[NR {nr_ds}] UCIQE={res['uciqe']:.4f} NIQE={res['niqe']:.4f} Uranker={res['uranker']:.4f} "
-                    f"Entropy={res['entropy']:.4f} UIQM={res['uiqm']:.4f} "
-                    f"KP(unlim/512)={res['keypoints_unlim']:.2f}/{res['keypoints_512']:.2f} "
-                    f"(raw={res['keypoints_raw_unlim']:.2f}/{res['keypoints_raw_512']:.2f})",
-                    flush=True,
-                )
+    nr_ckpt = args.ckpt if args.ckpt is not None else (args.ckpt_dir / args.nr_dataset_source / args.ckpt_name)
+    if (not args.skip_nr) and nr_ckpt.exists():
+        model, var = load_v5_checkpoint(nr_ckpt, variant=args.variant, use_raw=args.use_raw)
+        variant_name = var
+        model = model.to(device)
+        if eff is None:
+            eff = benchmark_efficiency_30(model, device, size=256, runs=30)
+            metrics_flat["Params_M"] = eff["params_M"]
+            metrics_flat["FLOPs_G"] = eff["flops_G"]
+            metrics_flat["Runtime_s"] = eff["runtime_mean_s"]
 
+        prefix_map = {"CH60": "C60", "U45": "U45", "SQUID": "SQUID"}
+        for nr_ds in args.nr_datasets:
+            res = evaluate_nr_full(
+                model,
+                data_root,
+                nr_ds,
+                device,
+                nr_ctx=nr_ctx,
+                nr_size=args.nr_size,
+                nr_resize_mode=args.nr_resize_mode,
+                tta=args.tta,
+            )
+            nr_results[nr_ds] = res
+            kp = prefix_map.get(nr_ds, nr_ds)
+            if kp in ("C60", "U45"):
+                metrics_flat[f"{kp}_UCIQE"] = res["uciqe"]
+                metrics_flat[f"{kp}_NIQE"] = res["niqe"]
+                metrics_flat[f"{kp}_Uranker"] = res["uranker"]
+                metrics_flat[f"{kp}_Entropy"] = res["entropy"]
+                metrics_flat[f"{kp}_UIQM"] = res["uiqm"]
+                if kp == "C60":
+                    metrics_flat["Keypoints"] = res["sift_kp_512"]
+            print(
+                f"[NR {nr_ds} (N={int(res['count'])})] UIQM={res['uiqm']:.4f} UCIQE={res['uciqe']:.4f} "
+                f"CCF={res['ccf']:.3f} NIQE={res['niqe']:.4f} URanker={res['uranker']:.4f} "
+                f"Ent={res['entropy']:.4f} SIFT={res['sift_kp']:.1f}({res['sift_kp_512']:.1f}) "
+                f"Inlier={res['sift_inlier']:.1f} Canny={res['canny_pct']:.2f}%",
+                flush=True,
+            )
+
+    if args.eval_duo and nr_ckpt.exists():
+        model, _ = load_v5_checkpoint(nr_ckpt, variant=args.variant, use_raw=args.use_raw)
+        model = model.to(device)
+        duo_results = evaluate_duo_detection(
+            enhancer=model,
+            data_root=data_root,
+            device=device,
+            detector_path=args.duo_detector,
+            enhance_long_side=args.duo_imgsz,
+            yolo_imgsz=args.duo_imgsz,
+            tta=args.tta,
+        )
+        print(
+            f"[DUO] mAP50={duo_results['duo_map50']:.4f} mAP50:95={duo_results['duo_map50_95']:.4f} "
+            f"mAP75={duo_results['duo_map75']:.4f} P={duo_results['duo_precision_025']:.4f} "
+            f"R={duo_results['duo_recall_025']:.4f} F1={duo_results['duo_f1_025']:.4f}",
+            flush=True,
+        )
+
+    assert eff is not None, "No checkpoint evaluated."
     scorecard = compute_scorecard(metrics_flat)
     payload = {
+        "variant": variant_name,
+        "tta": args.tta,
+        "protocol": {
+            "fr_size": 256,
+            "nr_size": args.nr_size,
+            "nr_resize_mode": args.nr_resize_mode,
+            "lpips_mode": lpips_metric.mode,
+            "efficiency_runs": 30,
+            "flops_convention": "thop_2x_macs",
+        },
         "efficiency": eff,
         "full_reference": fr_results,
         "non_reference": nr_results,
+        "duo_detection": duo_results,
         "scorecard": scorecard,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(payload, indent=2, default=float), encoding="utf-8")
 
-    md_lines = [
-        "# ORM-UIE v5.0 Scorecard",
-        "",
-        f"- **Params**: {eff['params_M']:.3f}M ({eff['params']:,})",
-        f"- **FLOPs (thop MACs)**: {eff['macs_G']:.3f}G (2×MACs: {eff['flops_2x_G']:.3f}G)",
-        f"- **Runtime (A100 FP32 256×256)**: {eff['runtime_median_s']:.4f}s/img",
-        f"- **Rank 1**: {scorecard['rank1_count']}/{scorecard['evaluated_metrics']} ({scorecard['rank1_pct']:.1f}%)",
-        f"- **Top 3**: {scorecard['top3_count']}/{scorecard['evaluated_metrics']} ({scorecard['top3_pct']:.1f}%)",
-        "",
-        "| Metric | ORM-v5 | Best Peer | Rank |",
-        "|---|---:|---:|---:|",
-    ]
-    for r in scorecard["rows"]:
-        md_lines.append(f"| {r['metric']} | {r['ours']:.4f} | {r['best_peer']:.4f} | {r['rank']}/{r['total']} |")
-    md_path = args.out.with_suffix(".md")
-    md_path.write_text("\n".join(md_lines) + "\n", encoding="utf-8")
+    md_text = build_markdown_report(eff, fr_results, nr_results, duo_results, scorecard, variant_name)
+    args.out.with_suffix(".md").write_text(md_text, encoding="utf-8")
     print(
-        f"\nScorecard: Rank 1 = {scorecard['rank1_count']}/{scorecard['evaluated_metrics']} ({scorecard['rank1_pct']:.1f}%), "
-        f"Top 3 = {scorecard['top3_count']}/{scorecard['evaluated_metrics']} ({scorecard['top3_pct']:.1f}%)",
+        f"\nScorecard ({variant_name}): Rank 1 = {scorecard['rank1_count']}/{scorecard['evaluated_metrics']} "
+        f"({scorecard['rank1_pct']:.1f}%), Top 3 = {scorecard['top3_count']}/{scorecard['evaluated_metrics']} "
+        f"({scorecard['top3_pct']:.1f}%)",
         flush=True,
     )
 

@@ -71,12 +71,35 @@ class DCTFreqLoss(nn.Module):
 
 
 class GradientLoss(nn.Module):
-    def forward(self, pred: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
+    """2-scale spatial gradient L1 loss to sharpen edges, GMSD, VIFp, and Edge-F1."""
+
+    def _single_scale(self, pred: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
         pred_dx = pred[:, :, :, 1:] - pred[:, :, :, :-1]
         pred_dy = pred[:, :, 1:, :] - pred[:, :, :-1, :]
         targ_dx = target[:, :, :, 1:] - target[:, :, :, :-1]
         targ_dy = target[:, :, 1:, :] - target[:, :, :-1, :]
         return F.l1_loss(pred_dx, targ_dx) + F.l1_loss(pred_dy, targ_dy)
+
+    def forward(self, pred: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
+        l1 = self._single_scale(pred, target)
+        if pred.shape[-2] >= 32 and pred.shape[-1] >= 32:
+            p2 = F.avg_pool2d(pred, 2)
+            t2 = F.avg_pool2d(target, 2)
+            return 0.7 * l1 + 0.3 * self._single_scale(p2, t2)
+        return l1
+
+
+class SpectralAngleLoss(nn.Module):
+    """Cosine spectral angle distance (1 - cos) to directly optimize SAM and color fidelity."""
+
+    def forward(self, pred: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
+        p = pred.float().clamp(0.0, 1.0)
+        t = target.float().clamp(0.0, 1.0)
+        dot = (p * t).sum(dim=1)
+        norm_p = torch.sqrt((p * p).sum(dim=1).clamp_min(1e-4))
+        norm_t = torch.sqrt((t * t).sum(dim=1).clamp_min(1e-4))
+        cos_sim = (dot / (norm_p * norm_t)).clamp(-1.0, 1.0)
+        return (1.0 - cos_sim).mean()
 
 
 class LabColorLoss(nn.Module):
@@ -177,12 +200,13 @@ class ORMv5Loss(nn.Module):
         w_charb: float = 1.0,
         w_mse: float = 0.0,
         w_logmse: float = 0.15,
-        w_ssim_box5: float = 0.30,
+        w_ssim_box5: float = 0.35,
         w_ssim_gauss11: float = 0.25,
         w_fft: float = 0.05,
-        w_grad: float = 0.05,
+        w_grad: float = 0.06,
         w_vgg: float = 0.06,
         w_lab: float = 0.05,
+        w_sam: float = 0.02,
         vgg_path: str = "/home/user/pre_trained_VGG/vgg19-dcbb9e9d.pth",
         use_vgg: bool = True,
     ):
@@ -192,6 +216,7 @@ class ORMv5Loss(nn.Module):
         self.dct_loss = DCTFreqLoss()
         self.grad_loss = GradientLoss()
         self.lab_loss = LabColorLoss()
+        self.sam_loss = SpectralAngleLoss()
         self.vgg = VGG19PerceptualLoss(ckpt_path=vgg_path) if (use_vgg and w_vgg > 0) else None
 
         self.w_charb = w_charb
@@ -203,6 +228,7 @@ class ORMv5Loss(nn.Module):
         self.w_grad = w_grad
         self.w_vgg = w_vgg
         self.w_lab = w_lab
+        self.w_sam = w_sam
 
     def forward(self, pred: torch.Tensor, target: torch.Tensor) -> Tuple[torch.Tensor, Dict[str, float]]:
         with torch.amp.autocast(device_type=pred.device.type, enabled=False):
@@ -218,6 +244,7 @@ class ORMv5Loss(nn.Module):
             l_dct = self.dct_loss(pred_c, targ_f)
             l_grad = self.grad_loss(pred_c, targ_f)
             l_lab = self.lab_loss(pred_c, targ_f)
+            l_sam = self.sam_loss(pred_c, targ_f)
             l_vgg = self.vgg(pred_c, targ_f) if self.vgg is not None else pred_f.new_zeros(())
 
             total = (
@@ -229,6 +256,7 @@ class ORMv5Loss(nn.Module):
                 + self.w_fft * l_dct
                 + self.w_grad * l_grad
                 + self.w_lab * l_lab
+                + self.w_sam * l_sam
                 + self.w_vgg * l_vgg
             )
             stats = {
@@ -241,6 +269,7 @@ class ORMv5Loss(nn.Module):
                 "dct": float(l_dct.detach()),
                 "grad": float(l_grad.detach()),
                 "lab": float(l_lab.detach()),
+                "sam": float(l_sam.detach()),
                 "vgg": float(l_vgg.detach()),
             }
             return total, stats

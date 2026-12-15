@@ -71,32 +71,54 @@ def validate(model: nn.Module, loader, device: torch.device) -> Dict[str, float]
     }
 
 
+def apply_paired_cutmix(raw: torch.Tensor, target: torch.Tensor):
+    """Paired rectangular CutMix preserving exact local underwater optics."""
+    b, _, h, w = raw.shape
+    if b < 2:
+        return raw, target
+    perm = torch.randperm(b, device=raw.device)
+    cut_ratio = math.sqrt(random.uniform(0.15, 0.45))
+    ch = max(16, int(round(h * cut_ratio)))
+    cw = max(16, int(round(w * cut_ratio)))
+    y0 = random.randint(0, h - ch)
+    x0 = random.randint(0, w - cw)
+    raw_m = raw.clone()
+    targ_m = target.clone()
+    raw_m[:, :, y0:y0 + ch, x0:x0 + cw] = raw[perm, :, y0:y0 + ch, x0:x0 + cw]
+    targ_m[:, :, y0:y0 + ch, x0:x0 + cw] = target[perm, :, y0:y0 + ch, x0:x0 + cw]
+    return raw_m, targ_m
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Train ORM-UIE v5")
     parser.add_argument("--dataset", required=True, choices=["UIEB", "LSUI", "UFO", "EUVP-s", "EUVP-d"])
-    parser.add_argument("--variant", default="v5_hin", choices=["v5_base", "v5_wide", "v5_hin", "v6_pro"])
+    parser.add_argument("--variant", default="v5_plus", choices=["v5_base", "v5_wide", "v5_hin", "v5_plus", "v6_pro"])
     parser.add_argument("--data-root", default="/home/user/UnderWaterDataset")
     parser.add_argument("--vgg-path", default="/home/user/pre_trained_VGG/vgg19-dcbb9e9d.pth")
     parser.add_argument("--run-dir", type=Path, required=True)
-    parser.add_argument("--epochs", type=int, default=200)
+    parser.add_argument("--epochs", type=int, default=400)
     parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--num-workers", type=int, default=2)
     parser.add_argument("--lr", type=float, default=6e-4)
-    parser.add_argument("--min-lr", type=float, default=1e-5)
+    parser.add_argument("--min-lr", type=float, default=1e-6)
+    parser.add_argument("--warmup-ratio", type=float, default=0.05)
     parser.add_argument("--weight-decay", type=float, default=1e-4)
     parser.add_argument("--grad-clip", type=float, default=5.0)
     parser.add_argument("--ema-decay", type=float, default=0.999)
+    parser.add_argument("--cutmix-prob", type=float, default=0.25)
+    parser.add_argument("--clean-tail-ratio", type=float, default=0.15)
     parser.add_argument("--val-every", type=int, default=4)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--w-charb", type=float, default=1.0)
     parser.add_argument("--w-mse", type=float, default=0.0)
     parser.add_argument("--w-logmse", type=float, default=0.15)
-    parser.add_argument("--w-ssim-box5", type=float, default=0.30)
+    parser.add_argument("--w-ssim-box5", type=float, default=0.35)
     parser.add_argument("--w-ssim-gauss11", type=float, default=0.25)
     parser.add_argument("--w-fft", type=float, default=0.05)
-    parser.add_argument("--w-grad", type=float, default=0.05)
+    parser.add_argument("--w-grad", type=float, default=0.06)
     parser.add_argument("--w-vgg", type=float, default=0.06)
     parser.add_argument("--w-lab", type=float, default=0.05)
+    parser.add_argument("--w-sam", type=float, default=0.02)
     parser.add_argument("--no-preload", action="store_true")
     parser.add_argument("--init-ckpt", type=Path, default=None)
     args = parser.parse_args()
@@ -133,12 +155,14 @@ def main() -> None:
         w_grad=args.w_grad,
         w_vgg=args.w_vgg,
         w_lab=args.w_lab,
+        w_sam=args.w_sam,
         vgg_path=args.vgg_path,
         use_vgg=(args.w_vgg > 0),
     ).to(device)
 
     total_steps = args.epochs * len(train_loader)
-    warmup_steps = max(100, int(0.05 * total_steps))
+    warmup_steps = max(100, int(args.warmup_ratio * total_steps))
+    clean_tail_epoch = int(round(args.epochs * (1.0 - max(0.0, min(0.5, args.clean_tail_ratio)))))
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
 
     def lr_lambda(step: int) -> float:
@@ -196,7 +220,10 @@ def main() -> None:
             "grad": args.w_grad,
             "vgg": args.w_vgg,
             "lab": args.w_lab,
+            "sam": args.w_sam,
         },
+        "cutmix_prob": args.cutmix_prob,
+        "clean_tail_ratio": args.clean_tail_ratio,
         "seed": args.seed,
     }
     (args.run_dir / "metadata.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
@@ -204,12 +231,17 @@ def main() -> None:
     for epoch in range(start_epoch, args.epochs):
         t0 = time.perf_counter()
         model.train()
+        in_clean_tail = epoch >= clean_tail_epoch
+        if hasattr(train_loader.dataset, "set_clean_mode"):
+            train_loader.dataset.set_clean_mode(in_clean_tail)
         running = {}
         steps_in_epoch = 0
 
         for raw, target, _ in train_loader:
             raw = raw.to(device, non_blocking=True)
             target = target.to(device, non_blocking=True)
+            if (not in_clean_tail) and args.cutmix_prob > 0.0 and random.random() < args.cutmix_prob:
+                raw, target = apply_paired_cutmix(raw, target)
             optimizer.zero_grad(set_to_none=True)
 
             with torch.amp.autocast(device_type=device.type, dtype=torch.bfloat16, enabled=(device.type == "cuda")):

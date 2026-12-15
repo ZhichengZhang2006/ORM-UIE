@@ -510,13 +510,187 @@ class ORMv5HINEnhancer(nn.Module):
         return out
 
 
-def build_v5_model(variant: str = "v5_hin") -> nn.Module:
+class MSORMBlock(nn.Module):
+    """Multi-scale SimpleGate depthwise ORM block (GroupNorm-only, BF16-safe, LayerScale)."""
+
+    def __init__(self, channels: int, expand: float = 1.25):
+        super().__init__()
+        hidden = max(channels, int(round(channels * expand)))
+        groups = 4 if channels % 4 == 0 else (2 if channels % 2 == 0 else 1)
+        self.norm1 = nn.GroupNorm(groups, channels)
+        self.pw1 = nn.Conv2d(channels, channels * 2, 1)
+        self.dw3 = nn.Conv2d(channels * 2, channels * 2, 3, padding=1, groups=channels * 2)
+        self.dw5_dil = nn.Conv2d(channels * 2, channels * 2, 3, padding=2, dilation=2, groups=channels * 2)
+        self.se = nn.Sequential(
+            nn.AdaptiveAvgPool2d(1),
+            nn.Conv2d(channels, max(8, channels // 4), 1),
+            nn.SiLU(inplace=True),
+            nn.Conv2d(max(8, channels // 4), channels, 1),
+            nn.Sigmoid(),
+        )
+        self.pw2 = nn.Conv2d(channels, channels, 1)
+        self.gamma1 = nn.Parameter(torch.full((1, channels, 1, 1), 1e-2))
+
+        self.norm2 = nn.GroupNorm(groups, channels)
+        self.ffn1 = nn.Conv2d(channels, hidden * 2, 1)
+        self.ffn2 = nn.Conv2d(hidden, channels, 1)
+        self.gamma2 = nn.Parameter(torch.full((1, channels, 1, 1), 1e-2))
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        h = self.pw1(self.norm1(x))
+        ms = self.dw3(h) + self.dw5_dil(h)
+        u, v = ms.chunk(2, dim=1)
+        h = u * F.silu(v)
+        h = self.pw2(h * self.se(h))
+        x = x + self.gamma1 * h
+
+        f1, f2 = self.ffn1(self.norm2(x)).chunk(2, dim=1)
+        x = x + self.gamma2 * self.ffn2(f1 * F.silu(f2))
+        return x
+
+
+class ORMv5PlusEnhancer(nn.Module):
+    """Flagship lightweight ORM-UIE v5.1 enhancer (<0.38M params, <2.0G 2xMACs FLOPs).
+
+    Combines:
+    - BF16-safe GroupNorm Multi-Scale Gated Depthwise ORM blocks (MSORMBlock)
+    - Bottleneck 2D DCT-II SpectralContextBlock (cuFFT-free global mixing)
+    - Safe FP32 GlobalToneHead (per-image gamma + 3x3 global color matrix + bias)
+    - 4-band physics-grounded optical pyramid (O, M0, A_1..A_3)
+    - Half-resolution (H/2) detail refinement branch + Full-resolution residual polish
+    """
+
+    def __init__(
+        self,
+        widths: Tuple[int, int, int] = (36, 56, 80),
+        blocks: Tuple[int, int, int] = (2, 2, 3),
+        half_ch: int = 20,
+        polish_hidden: int = 16,
+    ):
+        super().__init__()
+        c1, c2, c3 = widths
+        b1, b2, b3 = blocks
+        in_ch = 3 * TILE * TILE + 6  # 48 packed + 3 global mean + 3 global std = 54
+
+        self.stem = nn.Conv2d(in_ch, c1, 3, padding=1)
+        self.enc1 = nn.Sequential(*[MSORMBlock(c1, expand=1.25) for _ in range(b1)])
+        self.ds1 = DepthwiseDownsample(c1, c2)
+        self.enc2 = nn.Sequential(*[MSORMBlock(c2, expand=1.25) for _ in range(b2)])
+        self.ds2 = DepthwiseDownsample(c2, c3)
+        self.bottleneck = nn.Sequential(
+            *[MSORMBlock(c3, expand=1.25) for _ in range(b3)],
+            SpectralContextBlock(c3),
+        )
+        self.global_tone = GlobalToneHead(c3)
+
+        self.dec2_merge = nn.Conv2d(c3 + c2, c2, 1)
+        self.dec2 = nn.Sequential(*[MSORMBlock(c2, expand=1.25) for _ in range(b2)])
+        self.dec1_merge = nn.Conv2d(c2 + c1, c1, 1)
+        self.dec1 = nn.Sequential(*[MSORMBlock(c1, expand=1.25) for _ in range(b1)])
+
+        # 39 optical channels: 3 bias O + 9 base M0 + 27 detail A_k (3 bands x 3x3)
+        self.opt_head = nn.Conv2d(c1, 3 + 9 + 9 * len(STRIDES), 1)
+        nn.init.zeros_(self.opt_head.weight)
+        nn.init.zeros_(self.opt_head.bias)
+
+        # Sub-pixel structural residual head (48 -> 3 x 4 x 4)
+        self.sub_head = nn.Conv2d(c1, 3 * TILE * TILE, 1)
+        nn.init.zeros_(self.sub_head.weight)
+        nn.init.zeros_(self.sub_head.bias)
+
+        # Half-resolution (H/2) detail refinement branch -> PixelShuffle(2)
+        self.half_shallow = nn.Sequential(
+            nn.Conv2d(3, half_ch, 3, stride=2, padding=1),
+            nn.SiLU(inplace=True),
+        )
+        self.half_merge = nn.Conv2d(c1 + half_ch, half_ch, 1)
+        self.half_block = MSORMBlock(half_ch, expand=1.25)
+        self.half_head = nn.Conv2d(half_ch, 12, 1)
+        nn.init.zeros_(self.half_head.weight)
+        nn.init.zeros_(self.half_head.bias)
+
+        self.polish = FullResPolish(hidden=polish_hidden)
+
+    def _pad_to_16(self, image: torch.Tensor) -> Tuple[torch.Tensor, int, int]:
+        _, _, h, w = image.shape
+        pad_h = (16 - h % 16) % 16
+        pad_w = (16 - w % 16) % 16
+        if pad_h == 0 and pad_w == 0:
+            return image, h, w
+        mode = "reflect" if (h > pad_h and w > pad_w) else "replicate"
+        return F.pad(image, (0, pad_w, 0, pad_h), mode=mode), h, w
+
+    def forward_components(self, image: torch.Tensor):
+        padded, orig_h, orig_w = self._pad_to_16(image)
+        packed = F.pixel_unshuffle(padded, TILE)
+        tile_mean = packed.unflatten(1, (3, TILE * TILE)).mean(dim=2)
+        scene_mean = tile_mean.mean(dim=(-2, -1), keepdim=True).expand_as(tile_mean)
+        scene_std = padded.std(dim=(-2, -1), keepdim=True, unbiased=False).expand_as(tile_mean)
+
+        stem_in = torch.cat((2.0 * packed - 1.0, 2.0 * scene_mean - 1.0, scene_std), dim=1)
+        f1 = self.enc1(self.stem(stem_in))
+        f2 = self.enc2(self.ds1(f1))
+        f3 = self.bottleneck(self.ds2(f2))
+
+        d_mg, gamma, b_g = self.global_tone(f3, padded)
+
+        d2 = self.dec2(self.dec2_merge(torch.cat((_resize(f3, f2.shape[-2:]), f2), dim=1)))
+        d1 = self.dec1(self.dec1_merge(torch.cat((_resize(d2, f1.shape[-2:]), f1), dim=1)))
+
+        opt_coeff = self.opt_head(d1).float()
+        r_sub = F.pixel_shuffle(self.sub_head(d1).float(), TILE)
+
+        h_feat = self.half_shallow(padded)
+        h_fused = self.half_block(self.half_merge(torch.cat((_resize(d1, h_feat.shape[-2:]), h_feat), dim=1)))
+        r_half = F.pixel_shuffle(self.half_head(h_fused).float(), 2)
+
+        with torch.amp.autocast(device_type=image.device.type, enabled=False):
+            img32 = padded.float()
+            size = img32.shape[-2:]
+            p2 = _resize(F.avg_pool2d(img32, 2), size)
+            p4 = _resize(F.avg_pool2d(img32, 4), size)
+            p8 = _resize(F.avg_pool2d(img32, 8), size)
+            bands = (img32 - p2, p2 - p4, p4 - p8)
+
+            # Safe global exposure & color pre-correction on low-frequency base band
+            p8_c = p8.clamp(1e-3, 1.0)
+            gamma_safe = gamma.clamp(0.55, 1.80)
+            p8_tone = p8 + (p8_c.pow(gamma_safe) - p8_c) + (d_mg * p8[:, None]).sum(dim=2) + b_g
+
+            bias = _resize(opt_coeff[:, :3], size)
+            m0 = (MAX_GAIN * _resize(opt_coeff[:, 3:12], size).tanh()).unflatten(1, (3, 3))
+            base_corr = (p8_tone - p8) + (m0 * p8_tone[:, None]).sum(dim=2)
+
+            detail = torch.zeros_like(img32)
+            for band, weights in zip(bands, opt_coeff[:, 12:].split(9, dim=1)):
+                mat = (MAX_GAIN * _resize(weights, size).tanh()).unflatten(1, (3, 3))
+                detail = detail + (mat * band[:, None]).sum(dim=2)
+
+            coarse = img32 + base_corr + bias + detail + r_sub + r_half
+            polish = self.polish(img32, coarse.clamp(-0.5, 1.5)).float()
+            out = coarse + polish
+
+        return (
+            out[..., :orig_h, :orig_w],
+            (base_corr + bias)[..., :orig_h, :orig_w],
+            detail[..., :orig_h, :orig_w],
+            (r_sub + r_half + polish)[..., :orig_h, :orig_w],
+        )
+
+    def forward(self, image: torch.Tensor) -> torch.Tensor:
+        out, _, _, _ = self.forward_components(image)
+        return out
+
+
+def build_v5_model(variant: str = "v5_plus") -> nn.Module:
     if variant == "v5_base":
         return ORMv5Enhancer(widths=(48, 72, 96), blocks=(2, 2, 2), polish_hidden=16)
     if variant == "v5_wide":
         return ORMv5Enhancer(widths=(52, 80, 104), blocks=(2, 2, 2), polish_hidden=16)
     if variant == "v5_hin":
         return ORMv5HINEnhancer(widths=(48, 72, 96), blocks=(2, 2, 2), polish_hidden=16)
+    if variant == "v5_plus":
+        return ORMv5PlusEnhancer(widths=(36, 56, 80), blocks=(2, 2, 3), half_ch=20, polish_hidden=16)
     if variant == "v6_pro":
         return ORMv6Enhancer(widths=(20, 44, 76, 112), enc_blocks=(1, 2, 2, 2), dec_blocks=(2, 2, 1))
     raise ValueError(f"Unknown v5/v6 variant: {variant}")
