@@ -133,7 +133,10 @@ class MambaCueNRContext:
         try:
             os.chdir(str(MAMBACUE_ROOT))
             bgr255 = rgb01[:, :, ::-1] * 255.0
-            return float(self.calculate_niqe(bgr255))
+            val = float(self.calculate_niqe(bgr255))
+            return val if np.isfinite(val) else float("nan")
+        except Exception:
+            return float("nan")
         finally:
             os.chdir(orig_cwd)
 
@@ -193,6 +196,7 @@ def evaluate_fr_full(
     loader = DataLoader(ds, batch_size=8, shuffle=False, num_workers=2)
 
     accum: Dict[str, float] = {}
+    counts: Dict[str, int] = {}
     n_total = 0
 
     for raw, target, _ in loader:
@@ -204,8 +208,10 @@ def evaluate_fr_full(
 
         ms_ssim_vals = compute_ms_ssim_batch(pred, target).cpu().numpy()
         lpips_vals = lpips_metric(pred, target).cpu().numpy()
-        box5_val = float(box5_ssim(pred, target).item()) * b
-        accum["ssim_box5"] = accum.get("ssim_box5", 0.0) + box5_val
+        box5_val = float(box5_ssim(pred, target).item())
+        if np.isfinite(box5_val):
+            accum["ssim_box5"] = accum.get("ssim_box5", 0.0) + box5_val * b
+            counts["ssim_box5"] = counts.get("ssim_box5", 0) + b
 
         pred_np = pred.permute(0, 2, 3, 1).cpu().numpy()
         targ_np = target.permute(0, 2, 3, 1).cpu().numpy()
@@ -218,9 +224,12 @@ def evaluate_fr_full(
             nr["niqe"] = nr_ctx.niqe_single(pred_np[i])
             nr["uranker"] = nr_ctx.uranker_single(pred[i])
             for k, v in {**fr, **nr}.items():
-                accum[k] = accum.get(k, 0.0) + float(v)
+                vf = float(v)
+                if np.isfinite(vf):
+                    accum[k] = accum.get(k, 0.0) + vf
+                    counts[k] = counts.get(k, 0) + 1
 
-    result = {k: float(v / max(1, n_total)) for k, v in accum.items()}
+    result = {k: float(accum[k] / counts[k]) if counts.get(k, 0) > 0 else float("nan") for k in accum}
     result["count"] = n_total
     result["lpips_mode"] = lpips_metric.mode
     return result
@@ -242,6 +251,7 @@ def evaluate_nr_full(
     loader = DataLoader(ds, batch_size=1, shuffle=False, num_workers=2)
 
     accum: Dict[str, float] = {}
+    counts: Dict[str, int] = {}
     n_total = 0
 
     for raw, _ in loader:
@@ -260,10 +270,13 @@ def evaluate_nr_full(
         ds_enh["raw_sift_kp_512"] = ds_raw["sift_kp_512"]
 
         for k, v in {**nr, **ds_enh}.items():
-            accum[k] = accum.get(k, 0.0) + float(v)
+            vf = float(v)
+            if np.isfinite(vf):
+                accum[k] = accum.get(k, 0.0) + vf
+                counts[k] = counts.get(k, 0) + 1
         n_total += 1
 
-    result = {k: float(v / max(1, n_total)) for k, v in accum.items()}
+    result = {k: float(accum[k] / counts[k]) if counts.get(k, 0) > 0 else float("nan") for k in accum}
     result["count"] = n_total
     return result
 
