@@ -81,6 +81,7 @@ class PairedUnderwaterDataset(Dataset):
         split: str,
         train: bool = False,
         preload: bool = True,
+        resize_override: bool | None = None,
     ):
         super().__init__()
         self.dataset = dataset
@@ -88,7 +89,7 @@ class PairedUnderwaterDataset(Dataset):
         self.train = train
         cfg = DATASET_TEST_CONFIG[dataset]
         self.size = int(cfg["size"])
-        self.resize = bool(cfg["resize"])
+        self.resize = bool(cfg["resize"]) if resize_override is None else bool(resize_override)
         self._jitter_enabled = torch.ones(1, dtype=torch.uint8).share_memory_()
 
         split_dir = Path(root) / dataset / split
@@ -107,11 +108,14 @@ class PairedUnderwaterDataset(Dataset):
             for ip, gp in self.pairs:
                 inp = Image.open(ip).convert("RGB")
                 tar = Image.open(gp).convert("RGB")
-                if tar.size != inp.size:
-                    tar = tar.resize(inp.size, Image.BILINEAR)
                 if self.resize:
-                    inp = inp.resize((self.size, self.size), Image.BILINEAR)
-                    tar = tar.resize((self.size, self.size), Image.BILINEAR)
+                    # Single-pass direct resize (avoids double bilinear smoothing on UFO 640x480 GT)
+                    if inp.size != (self.size, self.size):
+                        inp = inp.resize((self.size, self.size), Image.BILINEAR)
+                    if tar.size != (self.size, self.size):
+                        tar = tar.resize((self.size, self.size), Image.BILINEAR)
+                elif tar.size != inp.size:
+                    tar = tar.resize(inp.size, Image.BILINEAR)
                 self.cached.append((inp, tar, ip.name))
 
     def __len__(self) -> int:
@@ -123,11 +127,13 @@ class PairedUnderwaterDataset(Dataset):
         ip, gp = self.pairs[idx]
         inp = Image.open(ip).convert("RGB")
         tar = Image.open(gp).convert("RGB")
-        if tar.size != inp.size:
-            tar = tar.resize(inp.size, Image.BILINEAR)
         if self.resize:
-            inp = inp.resize((self.size, self.size), Image.BILINEAR)
-            tar = tar.resize((self.size, self.size), Image.BILINEAR)
+            if inp.size != (self.size, self.size):
+                inp = inp.resize((self.size, self.size), Image.BILINEAR)
+            if tar.size != (self.size, self.size):
+                tar = tar.resize((self.size, self.size), Image.BILINEAR)
+        elif tar.size != inp.size:
+            tar = tar.resize(inp.size, Image.BILINEAR)
         return inp, tar, ip.name
 
     def set_clean_mode(self, enabled: bool) -> None:

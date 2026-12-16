@@ -103,6 +103,8 @@ class SpectralAngleLoss(nn.Module):
 
 
 class LabColorLoss(nn.Module):
+    """Exact differentiable sRGB -> Linear RGB -> CIE XYZ (D65) -> CIE L*a*b* L1 loss."""
+
     def __init__(self):
         super().__init__()
         rgb_to_xyz = torch.tensor(
@@ -119,14 +121,33 @@ class LabColorLoss(nn.Module):
             torch.tensor([0.95047, 1.0, 1.08883], dtype=torch.float32).view(1, 3, 1, 1),
         )
 
-    def rgb_to_lab(self, rgb: torch.Tensor) -> torch.Tensor:
-        xyz = F.conv2d(rgb, self.rgb_to_xyz_mat) / (self.ref_white + 1e-8)
-        eps = 1e-4
-        f_xyz = torch.sign(xyz) * torch.pow(torch.clamp(torch.abs(xyz), min=eps), 1.0 / 3.0)
-        l_ch = (116.0 * f_xyz[:, 0:1] - 16.0) / 100.0
-        a_ch = (500.0 * (f_xyz[:, 0:1] - f_xyz[:, 1:2]) + 128.0) / 256.0
-        b_ch = (200.0 * (f_xyz[:, 1:2] - f_xyz[:, 2:3]) + 128.0) / 256.0
+    def rgb_to_lab_raw(self, rgb: torch.Tensor) -> torch.Tensor:
+        """Return unnormalized CIE L* in [0,100], a*, b* matching skimage.color.rgb2lab (D65)."""
+        srgb = rgb.float().clamp(0.0, 1.0)
+        lin = torch.where(
+            srgb <= 0.04045,
+            srgb / 12.92,
+            torch.pow(((srgb + 0.055) / 1.055).clamp_min(1e-6), 2.4),
+        )
+        xyz = F.conv2d(lin, self.rgb_to_xyz_mat) / self.ref_white
+        delta = 6.0 / 29.0
+        t_thresh = delta ** 3  # ~0.00885645
+        f_xyz = torch.where(
+            xyz > t_thresh,
+            torch.pow(xyz.clamp_min(t_thresh), 1.0 / 3.0),
+            xyz / (3.0 * delta * delta) + 4.0 / 29.0,
+        )
+        l_ch = 116.0 * f_xyz[:, 1:2] - 16.0
+        a_ch = 500.0 * (f_xyz[:, 0:1] - f_xyz[:, 1:2])
+        b_ch = 200.0 * (f_xyz[:, 1:2] - f_xyz[:, 2:3])
         return torch.cat((l_ch, a_ch, b_ch), dim=1)
+
+    def rgb_to_lab(self, rgb: torch.Tensor) -> torch.Tensor:
+        lab = self.rgb_to_lab_raw(rgb)
+        l_n = lab[:, 0:1] / 100.0
+        a_n = (lab[:, 1:2] + 128.0) / 256.0
+        b_n = (lab[:, 2:3] + 128.0) / 256.0
+        return torch.cat((l_n, a_n, b_n), dim=1)
 
     def forward(self, pred: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
         return F.l1_loss(self.rgb_to_lab(pred), self.rgb_to_lab(target))
@@ -195,16 +216,22 @@ class VGG19PerceptualLoss(nn.Module):
 
 
 class ORMv5Loss(nn.Module):
+    """Principled 5-family loss (Fidelity + Gauss11-SSIM + Freq/Grad + CIE Lab/SAM + VGG19).
+
+    Default weights remove box5_ssim (no metric-hacking toward MambaCue's 5x5 SSIM) and
+    replace log-MSE with balanced L2 MSE (w_mse=0.5) to eliminate tail-MSE outliers.
+    """
+
     def __init__(
         self,
         w_charb: float = 1.0,
-        w_mse: float = 0.0,
-        w_logmse: float = 0.15,
-        w_ssim_box5: float = 0.35,
-        w_ssim_gauss11: float = 0.25,
+        w_mse: float = 0.5,
+        w_logmse: float = 0.0,
+        w_ssim_box5: float = 0.0,
+        w_ssim_gauss11: float = 0.35,
         w_fft: float = 0.05,
-        w_grad: float = 0.06,
-        w_vgg: float = 0.06,
+        w_grad: float = 0.05,
+        w_vgg: float = 0.05,
         w_lab: float = 0.05,
         w_sam: float = 0.02,
         vgg_path: str = "/home/user/pre_trained_VGG/vgg19-dcbb9e9d.pth",

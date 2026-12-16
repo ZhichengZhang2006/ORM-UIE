@@ -54,9 +54,7 @@ def validate(model: nn.Module, loader, device: torch.device) -> Dict[str, float]
     for raw, target, _ in loader:
         raw = raw.to(device, non_blocking=True)
         target = target.to(device, non_blocking=True)
-        with torch.amp.autocast(device_type=device.type, dtype=torch.bfloat16, enabled=(device.type == "cuda")):
-            pred = model(raw)
-        pred = pred.float().clamp(0.0, 1.0)
+        pred = model(raw).float().clamp(0.0, 1.0)
         target_f = target.float()
         mse_per_img = (pred - target_f).square().mean(dim=(1, 2, 3)).clamp_min(1e-12)
         psnrs.extend((-10.0 * mse_per_img.log10()).tolist())
@@ -90,35 +88,42 @@ def apply_paired_cutmix(raw: torch.Tensor, target: torch.Tensor):
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Train ORM-UIE v5")
+    parser = argparse.ArgumentParser(description="Train ORM-UIE v5 / v5_gold")
     parser.add_argument("--dataset", required=True, choices=["UIEB", "LSUI", "UFO", "EUVP-s", "EUVP-d"])
-    parser.add_argument("--variant", default="v5_plus", choices=["v5_base", "v5_wide", "v5_hin", "v5_plus", "v6_pro"])
+    parser.add_argument("--variant", default="v5_gold", choices=["v5_base", "v5_wide", "v5_hin", "v5_plus", "v5_gold", "v6_pro"])
     parser.add_argument("--data-root", default="/home/user/UnderWaterDataset")
     parser.add_argument("--vgg-path", default="/home/user/pre_trained_VGG/vgg19-dcbb9e9d.pth")
     parser.add_argument("--run-dir", type=Path, required=True)
-    parser.add_argument("--epochs", type=int, default=400)
+    parser.add_argument("--epochs", type=int, default=300)
     parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--num-workers", type=int, default=2)
     parser.add_argument("--lr", type=float, default=6e-4)
     parser.add_argument("--min-lr", type=float, default=1e-6)
     parser.add_argument("--warmup-ratio", type=float, default=0.05)
-    parser.add_argument("--weight-decay", type=float, default=1e-4)
+    parser.add_argument("--weight-decay", type=float, default=2e-4)
     parser.add_argument("--grad-clip", type=float, default=5.0)
     parser.add_argument("--ema-decay", type=float, default=0.999)
     parser.add_argument("--cutmix-prob", type=float, default=0.25)
     parser.add_argument("--clean-tail-ratio", type=float, default=0.15)
     parser.add_argument("--val-every", type=int, default=4)
     parser.add_argument("--seed", type=int, default=42)
+    # Clean 5-family loss defaults (no box5_ssim metric-hacking; balanced w_mse=0.5 for tail MSE)
     parser.add_argument("--w-charb", type=float, default=1.0)
-    parser.add_argument("--w-mse", type=float, default=0.0)
-    parser.add_argument("--w-logmse", type=float, default=0.15)
-    parser.add_argument("--w-ssim-box5", type=float, default=0.35)
-    parser.add_argument("--w-ssim-gauss11", type=float, default=0.25)
+    parser.add_argument("--w-mse", type=float, default=0.5)
+    parser.add_argument("--w-logmse", type=float, default=0.0)
+    parser.add_argument("--w-ssim-box5", type=float, default=0.0)
+    parser.add_argument("--w-ssim-gauss11", type=float, default=0.35)
     parser.add_argument("--w-fft", type=float, default=0.05)
-    parser.add_argument("--w-grad", type=float, default=0.06)
-    parser.add_argument("--w-vgg", type=float, default=0.06)
+    parser.add_argument("--w-grad", type=float, default=0.05)
+    parser.add_argument("--w-vgg", type=float, default=0.05)
     parser.add_argument("--w-lab", type=float, default=0.05)
     parser.add_argument("--w-sam", type=float, default=0.02)
+    # Clean single-factor ablation switches (v5_gold)
+    parser.add_argument("--no-optical", action="store_true")
+    parser.add_argument("--no-global-tone", action="store_true")
+    parser.add_argument("--no-spectral", action="store_true")
+    parser.add_argument("--no-multiscale", action="store_true")
+    parser.add_argument("--no-refine", action="store_true")
     parser.add_argument("--no-preload", action="store_true")
     parser.add_argument("--init-ckpt", type=Path, default=None)
     args = parser.parse_args()
@@ -135,7 +140,16 @@ def main() -> None:
         preload=not args.no_preload,
     )
 
-    model = build_v5_model(args.variant).to(device)
+    model_kwargs = {}
+    if args.variant == "v5_gold":
+        model_kwargs = {
+            "use_optical": not args.no_optical,
+            "use_global_tone": not args.no_global_tone,
+            "use_spectral": not args.no_spectral,
+            "use_multiscale": not args.no_multiscale,
+            "use_refine": not args.no_refine,
+        }
+    model = build_v5_model(args.variant, **model_kwargs).to(device)
     if args.init_ckpt is not None:
         ckpt = torch.load(args.init_ckpt, map_location="cpu")
         state = ckpt["ema_model"] if "ema_model" in ckpt else ckpt.get("model", ckpt)
@@ -224,6 +238,7 @@ def main() -> None:
         },
         "cutmix_prob": args.cutmix_prob,
         "clean_tail_ratio": args.clean_tail_ratio,
+        "model_kwargs": model_kwargs,
         "seed": args.seed,
     }
     (args.run_dir / "metadata.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
@@ -305,6 +320,7 @@ def main() -> None:
                 "best_combo_epoch": best_combo_epoch,
                 "history": history,
                 "variant": args.variant,
+                "model_kwargs": model_kwargs,
                 "dataset": args.dataset,
             }
 

@@ -230,8 +230,15 @@ class LPIPSVGGMetric(nn.Module):
         return total
 
 
+def _gaussian_kernel_2d(win_size: int, sigma: float) -> np.ndarray:
+    coords = np.arange(win_size, dtype=np.float64) - (win_size - 1) / 2.0
+    g1d = np.exp(-(coords ** 2) / (2.0 * sigma * sigma))
+    g1d /= g1d.sum()
+    return np.outer(g1d, g1d)
+
+
 def compute_vifp(pred_rgb01: np.ndarray, gt_rgb01: np.ndarray, sigma_nsq: float = 2.0) -> float:
-    """Pixel-domain Visual Information Fidelity (Sheikh & Bovik TIP 2006, 4-scale Gaussian)."""
+    """Pixel-domain Visual Information Fidelity (Sheikh & Bovik TIP 2006, exact 4-scale valid conv)."""
     dist = _to_gray255(pred_rgb01).astype(np.float64)
     ref = _to_gray255(gt_rgb01).astype(np.float64)
     eps = 1e-10
@@ -241,18 +248,22 @@ def compute_vifp(pred_rgb01: np.ndarray, gt_rgb01: np.ndarray, sigma_nsq: float 
     for scale in range(1, 5):
         n = 2 ** (4 - scale + 1) + 1  # 17, 9, 5, 3
         sd = n / 5.0
+        win = _gaussian_kernel_2d(n, sd)
         if scale > 1:
-            ref = gaussian_filter(ref, sigma=sd, mode="reflect")[::2, ::2]
-            dist = gaussian_filter(dist, sigma=sd, mode="reflect")[::2, ::2]
+            ref = convolve2d(ref, win, mode="valid")[::2, ::2]
+            dist = convolve2d(dist, win, mode="valid")[::2, ::2]
 
-        mu1 = gaussian_filter(ref, sigma=sd, mode="reflect")
-        mu2 = gaussian_filter(dist, sigma=sd, mode="reflect")
+        if ref.shape[0] < n or ref.shape[1] < n:
+            break
+
+        mu1 = convolve2d(ref, win, mode="valid")
+        mu2 = convolve2d(dist, win, mode="valid")
         mu1_sq = mu1 * mu1
         mu2_sq = mu2 * mu2
         mu1_mu2 = mu1 * mu2
-        sigma1_sq = np.maximum(gaussian_filter(ref * ref, sigma=sd, mode="reflect") - mu1_sq, 0.0)
-        sigma2_sq = np.maximum(gaussian_filter(dist * dist, sigma=sd, mode="reflect") - mu2_sq, 0.0)
-        sigma12 = gaussian_filter(ref * dist, sigma=sd, mode="reflect") - mu1_mu2
+        sigma1_sq = np.maximum(convolve2d(ref * ref, win, mode="valid") - mu1_sq, 0.0)
+        sigma2_sq = np.maximum(convolve2d(dist * dist, win, mode="valid") - mu2_sq, 0.0)
+        sigma12 = convolve2d(ref * dist, win, mode="valid") - mu1_mu2
 
         g = sigma12 / (sigma1_sq + eps)
         sv_sq = sigma2_sq - g * sigma12
@@ -698,10 +709,10 @@ def evaluate_duo_detection(
 ) -> Dict[str, float]:
     """Evaluate marine object detection on DUO (1,111 test images) with frozen YOLO11 detector."""
     if DETE_UIE_DEPS.exists() and str(DETE_UIE_DEPS) not in sys.path:
-        sys.path.insert(0, str(DETE_UIE_DEPS))
+        sys.path.append(str(DETE_UIE_DEPS))
     dete_root = DETE_UIE_DEPS.parent
     if dete_root.exists() and str(dete_root) not in sys.path:
-        sys.path.insert(0, str(dete_root))
+        sys.path.append(str(dete_root))
 
     from pycocotools.coco import COCO  # type: ignore
     from pycocotools.cocoeval import COCOeval  # type: ignore
@@ -746,11 +757,10 @@ def evaluate_duo_detection(
             else:
                 rgb_in = rgb
             ten = torch.from_numpy(rgb_in).permute(2, 0, 1).unsqueeze(0).float().div_(255.0).to(device)
-            with torch.amp.autocast(device_type=device.type, dtype=torch.bfloat16, enabled=(device.type == "cuda")):
-                if tta:
-                    out = 0.5 * (enhancer(ten) + torch.flip(enhancer(torch.flip(ten, [-1])), [-1]))
-                else:
-                    out = enhancer(ten)
+            if tta:
+                out = 0.5 * (enhancer(ten) + torch.flip(enhancer(torch.flip(ten, [-1])), [-1]))
+            else:
+                out = enhancer(ten)
             enh_rgb = np.rint(out.float().clamp(0.0, 1.0)[0].permute(1, 2, 0).cpu().numpy() * 255.0).astype(np.uint8)
             if enh_rgb.shape[0] != orig_h or enh_rgb.shape[1] != orig_w:
                 enh_rgb = cv2.resize(enh_rgb, (orig_w, orig_h), interpolation=cv2.INTER_LINEAR)
@@ -900,4 +910,130 @@ def benchmark_efficiency_30(model: nn.Module, device: torch.device, size: int = 
         "runtime_mean_s": mean_s,
         "runtime_median_s": median_s,
         "fps": float(1.0 / max(mean_s, 1e-9)),
+    }
+
+
+def _match_stereo_pair_sift(gray_l: np.ndarray, gray_r: np.ndarray) -> Tuple[int, int, int, int]:
+    """Real cross-view stereo SIFT matching + Fundamental Matrix RANSAC inliers."""
+    sift = cv2.SIFT_create()
+    kp1, des1 = sift.detectAndCompute(gray_l, None)
+    kp2, des2 = sift.detectAndCompute(gray_r, None)
+    n_kp = (len(kp1) + len(kp2)) // 2
+    if des1 is None or des2 is None or len(kp1) < 8 or len(kp2) < 8:
+        return n_kp, 0, 0, 0
+    bf = cv2.BFMatcher(cv2.NORM_L2)
+    raw_matches = bf.knnMatch(des1, des2, k=2)
+    good = [m[0] for m in raw_matches if len(m) == 2 and m[0].distance < 0.75 * m[1].distance]
+    n_match = len(good)
+    n_inlier = 0
+    if n_match >= 8:
+        pts1 = np.float32([kp1[m.queryIdx].pt for m in good])
+        pts2 = np.float32([kp2[m.trainIdx].pt for m in good])
+        _, mask = cv2.findFundamentalMat(pts1, pts2, cv2.FM_RANSAC, 3.0, 0.99)
+        if mask is not None:
+            n_inlier = int(mask.ravel().sum())
+    return n_kp, n_match, n_inlier, 1
+
+
+@torch.inference_mode()
+def evaluate_squid_stereo_matching(
+    enhancer: Optional[nn.Module],
+    stereo_dir: str | Path,
+    device: torch.device,
+    long_side: int = 512,
+) -> Dict[str, float]:
+    """Evaluate real cross-view stereo SIFT+Fundamental-RANSAC matching on SQUID LFT/RGT pairs.
+
+    Expects `<stereo_dir>/*_LFT.png` paired with `*_RGT.png` (extracted from SQUID.tar.gz).
+    Compares Raw unenhanced stereo pairs vs Enhanced stereo pairs side-by-side.
+    """
+    root = Path(stereo_dir)
+    left_files = sorted(root.glob("*_LFT.png"))
+    if not left_files:
+        raise FileNotFoundError(f"No *_LFT.png stereo pairs found in {root}")
+
+    if enhancer is not None:
+        enhancer.eval()
+
+    raw_kps, raw_m, raw_in = [], [], []
+    enh_kps, enh_m, enh_in = [], [], []
+
+    for lf in left_files:
+        rf = Path(str(lf).replace("_LFT.png", "_RGT.png"))
+        if not rf.exists():
+            continue
+        img_l = cv2.cvtColor(cv2.imread(str(lf)), cv2.COLOR_BGR2RGB)
+        img_r = cv2.cvtColor(cv2.imread(str(rf)), cv2.COLOR_BGR2RGB)
+        h, w = img_l.shape[:2]
+        scale = min(1.0, float(long_side) / float(max(h, w)))
+        if scale < 1.0:
+            nh, nw = max(16, int(round(h * scale))), max(16, int(round(w * scale)))
+            img_l = cv2.resize(img_l, (nw, nh), interpolation=cv2.INTER_AREA)
+            img_r = cv2.resize(img_r, (nw, nh), interpolation=cv2.INTER_AREA)
+
+        kp_r, m_r, in_r, _ = _match_stereo_pair_sift(
+            cv2.cvtColor(img_l, cv2.COLOR_RGB2GRAY),
+            cv2.cvtColor(img_r, cv2.COLOR_RGB2GRAY),
+        )
+        raw_kps.append(kp_r)
+        raw_m.append(m_r)
+        raw_in.append(in_r)
+
+        if enhancer is not None:
+            tl = torch.from_numpy(img_l).permute(2, 0, 1).unsqueeze(0).float().div_(255.0).to(device)
+            tr = torch.from_numpy(img_r).permute(2, 0, 1).unsqueeze(0).float().div_(255.0).to(device)
+            el = np.rint(enhancer(tl).float().clamp(0.0, 1.0)[0].permute(1, 2, 0).cpu().numpy() * 255.0).astype(np.uint8)
+            er = np.rint(enhancer(tr).float().clamp(0.0, 1.0)[0].permute(1, 2, 0).cpu().numpy() * 255.0).astype(np.uint8)
+            kp_e, m_e, in_e, _ = _match_stereo_pair_sift(
+                cv2.cvtColor(el, cv2.COLOR_RGB2GRAY),
+                cv2.cvtColor(er, cv2.COLOR_RGB2GRAY),
+            )
+            enh_kps.append(kp_e)
+            enh_m.append(m_e)
+            enh_in.append(in_e)
+
+    out = {
+        "pairs": len(raw_m),
+        "raw_sift_kp": float(np.mean(raw_kps)),
+        "raw_stereo_match": float(np.mean(raw_m)),
+        "raw_stereo_inlier": float(np.mean(raw_in)),
+    }
+    if enh_m:
+        out.update({
+            "enh_sift_kp": float(np.mean(enh_kps)),
+            "enh_stereo_match": float(np.mean(enh_m)),
+            "enh_stereo_inlier": float(np.mean(enh_in)),
+            "match_gain_pct": float(100.0 * (np.mean(enh_m) - np.mean(raw_m)) / max(1e-6, np.mean(raw_m))),
+            "inlier_gain_pct": float(100.0 * (np.mean(enh_in) - np.mean(raw_in)) / max(1e-6, np.mean(raw_in))),
+        })
+    return out
+
+
+@torch.inference_mode()
+def evaluate_components_energy(model: nn.Module, loader, device: torch.device) -> Dict[str, float]:
+    """Quantify RMS/L2 restoration energy share of optical base, optical detail, and residual refine."""
+    if not hasattr(model, "forward_components"):
+        return {}
+    model.eval()
+    e_base, e_detail, e_refine, e_total = 0.0, 0.0, 0.0, 0.0
+    n = 0
+    for raw, _, _ in loader:
+        raw = raw.to(device)
+        out, base_bias, detail, refine = model.forward_components(raw)
+        delta_total = (out.float() - raw.float())
+        e_base += float(base_bias.float().square().mean(dim=(1, 2, 3)).sqrt().sum().item())
+        e_detail += float(detail.float().square().mean(dim=(1, 2, 3)).sqrt().sum().item())
+        e_refine += float(refine.float().square().mean(dim=(1, 2, 3)).sqrt().sum().item())
+        e_total += float(delta_total.square().mean(dim=(1, 2, 3)).sqrt().sum().item())
+        n += raw.shape[0]
+    denom = max(1e-9, e_base + e_detail + e_refine)
+    return {
+        "rms_base_bias": float(e_base / max(1, n)),
+        "rms_detail": float(e_detail / max(1, n)),
+        "rms_refine": float(e_refine / max(1, n)),
+        "rms_total_delta": float(e_total / max(1, n)),
+        "share_optical_base_pct": float(100.0 * e_base / denom),
+        "share_optical_detail_pct": float(100.0 * e_detail / denom),
+        "share_optical_total_pct": float(100.0 * (e_base + e_detail) / denom),
+        "share_refine_pct": float(100.0 * e_refine / denom),
     }

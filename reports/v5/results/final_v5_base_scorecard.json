@@ -1,0 +1,361 @@
+{
+  "efficiency": {
+    "params": 286730,
+    "params_M": 0.28673,
+    "macs_G": 0.441108384,
+    "flops_2x_G": 0.882216768,
+    "runtime_median_s": 0.004076544046401977,
+    "runtime_mean_s": 0.0038061772775650027
+  },
+  "full_reference": {
+    "UIEB": {
+      "ssim": 0.9149633049964905,
+      "psnr": 24.03566511679948,
+      "mse": 463.29919245001975,
+      "uiqm": 3.48892659968127,
+      "uciqe": 0.38567347546160896,
+      "ssim_gauss11": 0.9169103007638053,
+      "deltae00": 8.047829581110665,
+      "count": 89
+    },
+    "LSUI": {
+      "ssim": 0.9273601770401001,
+      "psnr": 30.940738987997722,
+      "mse": 113.1122119159342,
+      "uiqm": 3.345105594871857,
+      "uciqe": 0.3721583386774001,
+      "ssim_gauss11": 0.9321328485123465,
+      "deltae00": 4.200164343709144,
+      "count": 428
+    },
+    "UFO": {
+      "ssim": 0.8692413568496704,
+      "psnr": 28.49874367252972,
+      "mse": 111.53359909057617,
+      "uiqm": 3.213997809422476,
+      "uciqe": 0.39372058113950215,
+      "ssim_gauss11": 0.8779066920280456,
+      "deltae00": 4.259633620580037,
+      "count": 120
+    },
+    "EUVP-s": {
+      "ssim": 0.8257601857185364,
+      "psnr": 26.693215846346135,
+      "mse": 169.13448358126428,
+      "uiqm": 3.2671907524231583,
+      "uciqe": 0.3857122492118514,
+      "ssim_gauss11": 0.8358548278133618,
+      "deltae00": 4.455976938003818,
+      "count": 219
+    },
+    "EUVP-d": {
+      "ssim": 0.9125385880470276,
+      "psnr": 22.803696920388916,
+      "mse": 537.3150833267349,
+      "uiqm": 3.3410745164279962,
+      "uciqe": 0.32774068051949423,
+      "ssim_gauss11": 0.9154697707107475,
+      "deltae00": 11.061964404475582,
+      "count": 555
+    }
+  },
+  "non_reference": {
+    "CH60": {
+      "uciqe": 0.3622966451532914,
+      "niqe": 5.412455246903609,
+      "uranker": 1.2567582538467832,
+      "entropy": 7.293463585263002,
+      "uiqm": 3.5140672335590377,
+      "keypoints_unlim": 751.6,
+      "keypoints_raw_unlim": 338.03333333333336,
+      "keypoints_512": 397.4,
+      "keypoints_raw_512": 252.61666666666667,
+      "count": 60
+    },
+    "U45": {
+      "uciqe": 0.40330538307518743,
+      "niqe": 4.105600150393366,
+      "uranker": 1.9217475665940178,
+      "entropy": 7.586698668334532,
+      "uiqm": 3.439889602705024,
+      "keypoints_unlim": 690.5333333333333,
+      "keypoints_raw_unlim": 330.64444444444445,
+      "keypoints_512": 447.1333333333333,
+      "keypoints_raw_512": 293.02222222222224,
+      "count": 45
+    }
+  },
+  "scorecard": {
+    "evaluated_metrics": 33,
+    "rank1_count": 8,
+    "rank1_pct": 24.242424242424242,
+    "top3_count": 18,
+    "top3_pct": 54.54545454545455,
+    "rows": [
+      {
+        "metric": "UIEB_SSIM",
+        "ours": 0.9149633049964905,
+        "best_peer": 0.9245,
+        "rank": 3,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "UIEB_PSNR",
+        "ours": 24.03566511679948,
+        "best_peer": 24.3785,
+        "rank": 4,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "UIEB_MSE",
+        "ours": 463.29919245001975,
+        "best_peer": 366.432793,
+        "rank": 5,
+        "total": 11,
+        "higher_is_better": false
+      },
+      {
+        "metric": "LSUI_SSIM",
+        "ours": 0.9273601770401001,
+        "best_peer": 0.9405,
+        "rank": 4,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "LSUI_PSNR",
+        "ours": 30.940738987997722,
+        "best_peer": 31.4088,
+        "rank": 2,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "LSUI_MSE",
+        "ours": 113.1122119159342,
+        "best_peer": 98.340062,
+        "rank": 4,
+        "total": 11,
+        "higher_is_better": false
+      },
+      {
+        "metric": "UFO_SSIM",
+        "ours": 0.8692413568496704,
+        "best_peer": 0.8794,
+        "rank": 2,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "UFO_PSNR",
+        "ours": 28.49874367252972,
+        "best_peer": 28.6144,
+        "rank": 2,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "UFO_MSE",
+        "ours": 111.53359909057617,
+        "best_peer": 112.8465,
+        "rank": 1,
+        "total": 11,
+        "higher_is_better": false
+      },
+      {
+        "metric": "EUVP-s_SSIM",
+        "ours": 0.8257601857185364,
+        "best_peer": 0.9157,
+        "rank": 10,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "EUVP-s_PSNR",
+        "ours": 26.693215846346135,
+        "best_peer": 30.0251,
+        "rank": 6,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "EUVP-s_MSE",
+        "ours": 169.13448358126428,
+        "best_peer": 79.72065,
+        "rank": 6,
+        "total": 10,
+        "higher_is_better": false
+      },
+      {
+        "metric": "EUVP-s_UIQM",
+        "ours": 3.2671907524231583,
+        "best_peer": 3.702539,
+        "rank": 5,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "EUVP-s_UCIQE",
+        "ours": 0.3857122492118514,
+        "best_peer": 27.622949,
+        "rank": 6,
+        "total": 10,
+        "higher_is_better": true
+      },
+      {
+        "metric": "EUVP-d_SSIM",
+        "ours": 0.9125385880470276,
+        "best_peer": 0.9168,
+        "rank": 3,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "EUVP-d_PSNR",
+        "ours": 22.803696920388916,
+        "best_peer": 22.8616,
+        "rank": 2,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "EUVP-d_MSE",
+        "ours": 537.3150833267349,
+        "best_peer": 497.96145,
+        "rank": 2,
+        "total": 9,
+        "higher_is_better": false
+      },
+      {
+        "metric": "EUVP-d_UIQM",
+        "ours": 3.3410745164279962,
+        "best_peer": 3.613147,
+        "rank": 4,
+        "total": 10,
+        "higher_is_better": true
+      },
+      {
+        "metric": "EUVP-d_UCIQE",
+        "ours": 0.32774068051949423,
+        "best_peer": 27.971852,
+        "rank": 6,
+        "total": 10,
+        "higher_is_better": true
+      },
+      {
+        "metric": "C60_UCIQE",
+        "ours": 0.3622966451532914,
+        "best_peer": 0.501892,
+        "rank": 7,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "C60_NIQE",
+        "ours": 5.412455246903609,
+        "best_peer": 5.0298,
+        "rank": 3,
+        "total": 11,
+        "higher_is_better": false
+      },
+      {
+        "metric": "C60_Uranker",
+        "ours": 1.2567582538467832,
+        "best_peer": 1.6102,
+        "rank": 8,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "C60_Entropy",
+        "ours": 7.293463585263002,
+        "best_peer": 7.39,
+        "rank": 3,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "C60_UIQM",
+        "ours": 3.5140672335590377,
+        "best_peer": 4.1013,
+        "rank": 4,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "U45_UCIQE",
+        "ours": 0.40330538307518743,
+        "best_peer": 0.390272,
+        "rank": 1,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "U45_NIQE",
+        "ours": 4.105600150393366,
+        "best_peer": 4.144,
+        "rank": 1,
+        "total": 11,
+        "higher_is_better": false
+      },
+      {
+        "metric": "U45_Uranker",
+        "ours": 1.9217475665940178,
+        "best_peer": 1.9722,
+        "rank": 2,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "U45_Entropy",
+        "ours": 7.586698668334532,
+        "best_peer": 7.5508,
+        "rank": 1,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "U45_UIQM",
+        "ours": 3.439889602705024,
+        "best_peer": 3.599741,
+        "rank": 7,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "Params_M",
+        "ours": 0.28673,
+        "best_peer": 0.452,
+        "rank": 1,
+        "total": 11,
+        "higher_is_better": false
+      },
+      {
+        "metric": "FLOPs_G",
+        "ours": 0.441108384,
+        "best_peer": 6.251,
+        "rank": 1,
+        "total": 11,
+        "higher_is_better": false
+      },
+      {
+        "metric": "Runtime_s",
+        "ours": 0.004076544046401977,
+        "best_peer": 0.0176,
+        "rank": 1,
+        "total": 11,
+        "higher_is_better": false
+      },
+      {
+        "metric": "Keypoints",
+        "ours": 397.4,
+        "best_peer": 380.8,
+        "rank": 1,
+        "total": 11,
+        "higher_is_better": true
+      }
+    ]
+  }
+}

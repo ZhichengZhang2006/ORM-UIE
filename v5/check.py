@@ -7,9 +7,10 @@ import time
 
 import numpy as np
 import torch
+from skimage.color import rgb2lab
 from thop import profile
 
-from .losses import ORMv5Loss
+from .losses import LabColorLoss, ORMv5Loss
 from .metrics_full import (
     compute_fr_single,
     compute_ms_ssim_batch,
@@ -29,8 +30,8 @@ def check_variant(variant: str, device: torch.device) -> None:
     macs_g = macs / 1e9
     flops_2x_g = 2.0 * macs_g
     assert macs_g < 2.5, f"{variant} exceeds 2.5G MACs: {macs_g:.3f}G"
-    if variant == "v5_plus":
-        assert flops_2x_g < 2.5, f"v5_plus exceeds 2.5G (2xMACs) FLOPs: {flops_2x_g:.3f}G"
+    if variant in ("v5_plus", "v5_gold"):
+        assert flops_2x_g < 2.5, f"{variant} exceeds 2.5G (2xMACs) FLOPs: {flops_2x_g:.3f}G"
 
     # Shape invariance check (256x256 and non-square 240x320)
     with torch.inference_mode():
@@ -127,19 +128,40 @@ def check_metrics_cpu() -> None:
         flush=True,
     )
 
+    # Exact CIE D65 Lab parity check vs skimage.color.rgb2lab
+    lab_loss = LabColorLoss()
+    lab_torch = lab_loss.rgb_to_lab_raw(g_t)[0].permute(1, 2, 0).numpy()
+    lab_sk = rgb2lab(gt)
+    max_lab_err = float(np.max(np.abs(lab_torch - lab_sk)))
+    assert max_lab_err < 1e-2, f"LabColorLoss mismatch vs skimage rgb2lab: max_err={max_lab_err}"
+    print(f"[PASS] LabColorLoss exact CIE D65 parity vs skimage: max_abs_err={max_lab_err:.6f}", flush=True)
+
+
+def check_v5_gold_ablations(device: torch.device) -> None:
+    """Verify all 5 v5_gold ablation switches build and run cleanly."""
+    x = torch.rand(1, 3, 256, 256, device=device)
+    for flag in ["use_optical", "use_global_tone", "use_spectral", "use_multiscale", "use_refine"]:
+        m = build_v5_model("v5_gold", **{flag: False}).to(device).eval()
+        with torch.inference_mode():
+            y, b, d, r = m.forward_components(x)
+        assert y.shape == x.shape and torch.isfinite(y).all(), f"Ablation {flag}=False failed"
+    print("[PASS] v5_gold all 5 ablation switches verified", flush=True)
+
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Verify ORM-UIE v5+ models and metrics")
+    parser = argparse.ArgumentParser(description="Verify ORM-UIE v5/v5_gold models and metrics")
     parser.add_argument("--cpu", action="store_true", help="Force CPU-only check (no GPU usage)")
-    parser.add_argument("--variants", nargs="+", default=["v5_base", "v5_wide", "v5_hin", "v5_plus", "v6_pro"])
+    parser.add_argument("--variants", nargs="+", default=["v5_base", "v5_plus", "v5_gold"])
     args = parser.parse_args()
 
     device = torch.device("cpu" if (args.cpu or not torch.cuda.is_available()) else "cuda")
     if device.type == "cpu":
         torch.set_num_threads(4)
-    print(f"Running v5+ self-check on {device}", flush=True)
+    print(f"Running v5_gold self-check on {device}", flush=True)
     for var in args.variants:
         check_variant(var, device)
+    if "v5_gold" in args.variants:
+        check_v5_gold_ablations(device)
     check_metrics_cpu()
 
 

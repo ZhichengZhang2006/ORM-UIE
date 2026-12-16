@@ -36,7 +36,9 @@ from .metrics_full import (
     compute_ms_ssim_batch,
     compute_nr_basic_single,
     compute_nr_downstream_single,
+    evaluate_components_energy,
     evaluate_duo_detection,
+    evaluate_squid_stereo_matching,
 )
 from .model import build_v5_model
 
@@ -60,13 +62,14 @@ BENCHMARK_TABLE = {
     "EUVP-s_PSNR": (True, {"WWE-UIE": 27.4393, "Phaseformer": 27.0297, "CDF-UIE": 28.6237, "SS-UIE": 23.348071, "AquaClarity": 27.958, "CCL-Net": 30.0251, "FDCE-Net": 24.9187, "WaterNet": 24.814, "SFG-Net": 26.6357, "MambaCue": 25.7496}),
     "EUVP-s_MSE": (False, {"WWE-UIE": 145.39512, "CDF-UIE": 105.415, "SS-UIE": 337.969152, "AquaClarity": 124.0677, "CCL-Net": 79.72065, "FDCE-Net": 240.5662, "WaterNet": 256.45744128, "SFG-Net": 160.937, "MambaCue": 202.9509}),
     "EUVP-s_UIQM": (True, {"WWE-UIE": 3.2708, "Phaseformer": 3.4707, "CDF-UIE": 2.7395, "SS-UIE": 3.110226, "AquaClarity": 2.6606, "CCL-Net": 3.5764, "FDCE-Net": 1.823026, "WaterNet": 3.702539, "SFG-Net": 3.1329, "MambaCue": 3.1083}),
-    "EUVP-s_UCIQE": (True, {"WWE-UIE": 0.3895, "Phaseformer": 0.4252, "CDF-UIE": 0.3877, "SS-UIE": 0.469637, "AquaClarity": 0.2725, "CCL-Net": 0.3693, "FDCE-Net": 27.622949, "WaterNet": 0.335687, "MambaCue": 0.3435}),
+    # Note: FDCE-Net UCIQE (27.62/27.97) in source sheet is a 100x scale outlier and excluded from peer UCIQE ranking.
+    "EUVP-s_UCIQE": (True, {"WWE-UIE": 0.3895, "Phaseformer": 0.4252, "CDF-UIE": 0.3877, "SS-UIE": 0.469637, "AquaClarity": 0.2725, "CCL-Net": 0.3693, "WaterNet": 0.335687, "MambaCue": 0.3435}),
     # Sheet 1: EUVP-d
     "EUVP-d_SSIM": (True, {"WWE-UIE": 0.9117, "Phaseformer": 0.9025, "CDF-UIE": 0.8943, "SS-UIE": 0.84155, "AquaClarity": 0.8992, "CCL-Net": 0.9168, "FDCE-Net": 0.897491, "WaterNet": 0.913074, "SFG-Net": 0.8958, "MambaCue": 0.9112}),
     "EUVP-d_PSNR": (True, {"WWE-UIE": 22.4881, "Phaseformer": 22.1492, "CDF-UIE": 21.9788, "SS-UIE": 21.470608, "AquaClarity": 22.0318, "CCL-Net": 22.8616, "FDCE-Net": 21.7573, "WaterNet": 22.543, "SFG-Net": 21.8709, "MambaCue": 22.6687}),
     "EUVP-d_MSE": (False, {"WWE-UIE": 568.251565, "CDF-UIE": 579.221, "SS-UIE": 628.883456, "AquaClarity": 605.5778, "CCL-Net": 497.96145, "FDCE-Net": 626.0012, "WaterNet": 554.06166, "MambaCue": 540.9587}),
     "EUVP-d_UIQM": (True, {"WWE-UIE": 3.3239, "Phaseformer": 3.5567, "CDF-UIE": 2.8883, "SS-UIE": 3.335136, "AquaClarity": 2.7845, "CCL-Net": 3.4114, "FDCE-Net": 1.694986, "WaterNet": 3.613147, "MambaCue": 3.1516}),
-    "EUVP-d_UCIQE": (True, {"WWE-UIE": 0.337, "Phaseformer": 0.4017, "CDF-UIE": 0.3587, "SS-UIE": 0.347061, "AquaClarity": 0.2637, "CCL-Net": 0.3243, "FDCE-Net": 27.971852, "WaterNet": 0.300836, "MambaCue": 0.311}),
+    "EUVP-d_UCIQE": (True, {"WWE-UIE": 0.337, "Phaseformer": 0.4017, "CDF-UIE": 0.3587, "SS-UIE": 0.347061, "AquaClarity": 0.2637, "CCL-Net": 0.3243, "WaterNet": 0.300836, "MambaCue": 0.311}),
     # Sheet 2: C60
     "C60_UCIQE": (True, {"WWE-UIE": 0.3278, "Phaseformer": 0.38242, "CDF-UIE": 0.501892, "SS-UIE": 0.369044, "AquaClarity": 0.3681, "CCL-Net": 0.3537, "FDCE-Net": 0.296195, "WaterNet": 0.3807, "SFG-Net": 0.32596, "MambaCue": 0.3675}),
     "C60_NIQE": (False, {"WWE-UIE": 5.0298, "Phaseformer": 5.742169, "CDF-UIE": 6.071212, "SS-UIE": 6.2518, "AquaClarity": 6.5793, "CCL-Net": 5.6975, "FDCE-Net": 7.299627, "WaterNet": 6.6411, "SFG-Net": 6.6736, "MambaCue": 5.1944}),
@@ -151,8 +154,9 @@ class MambaCueNRContext:
 
 def load_v5_checkpoint(ckpt_path: Path, variant: Optional[str] = None, use_raw: bool = False):
     ckpt = torch.load(ckpt_path, map_location="cpu")
-    var = variant or ckpt.get("variant", "v5_plus")
-    model = build_v5_model(var)
+    var = variant or ckpt.get("variant", "v5_gold")
+    model_kwargs = ckpt.get("model_kwargs", {}) if isinstance(ckpt, dict) else {}
+    model = build_v5_model(var, **model_kwargs) if model_kwargs else build_v5_model(var)
     if use_raw and "model" in ckpt:
         state = ckpt["model"]
     elif "ema_model" in ckpt:
@@ -190,16 +194,21 @@ def evaluate_fr_full(
     lpips_metric: LPIPSVGGMetric,
     nr_ctx: MambaCueNRContext,
     tta: bool = False,
-) -> Dict[str, float]:
-    """Evaluate 12 FR + 13 NR + 2 FR-Downstream metrics on a paired test split at 256x256."""
-    ds = PairedUnderwaterDataset(data_root, dataset, "test", train=False, preload=False)
-    loader = DataLoader(ds, batch_size=8, shuffle=False, num_workers=2)
+    eval_mode: str = "unified256",
+    compute_components: bool = False,
+) -> Dict[str, object]:
+    """Evaluate 12 FR + 13 NR + 2 FR-Downstream metrics (+ optional component energy & worst MSE)."""
+    resize_flag = True if eval_mode == "unified256" else False
+    ds = PairedUnderwaterDataset(data_root, dataset, "test", train=False, preload=False, resize_override=resize_flag)
+    bs = 8 if resize_flag else 1
+    loader = DataLoader(ds, batch_size=bs, shuffle=False, num_workers=2)
 
     accum: Dict[str, float] = {}
     counts: Dict[str, int] = {}
+    per_img_mse: List[tuple[float, float, str]] = []
     n_total = 0
 
-    for raw, target, _ in loader:
+    for raw, target, names in loader:
         raw = raw.to(device)
         target = target.to(device)
         pred = _forward_with_tta(model, raw, tta=tta)
@@ -220,6 +229,7 @@ def evaluate_fr_full(
             fr = compute_fr_single(pred_np[i], targ_np[i])
             fr["ms_ssim"] = float(ms_ssim_vals[i])
             fr["lpips_vgg"] = float(lpips_vals[i])
+            per_img_mse.append((fr["mse"], fr["psnr"], str(names[i])))
             nr = compute_nr_basic_single(pred_np[i], uciqe_fn=nr_ctx.get_uciqe)
             nr["niqe"] = nr_ctx.niqe_single(pred_np[i])
             nr["uranker"] = nr_ctx.uranker_single(pred[i])
@@ -229,9 +239,18 @@ def evaluate_fr_full(
                     accum[k] = accum.get(k, 0.0) + vf
                     counts[k] = counts.get(k, 0) + 1
 
-    result = {k: float(accum[k] / counts[k]) if counts.get(k, 0) > 0 else float("nan") for k in accum}
+    result: Dict[str, object] = {
+        k: float(accum[k] / counts[k]) if counts.get(k, 0) > 0 else float("nan") for k in accum
+    }
     result["count"] = n_total
+    result["eval_mode"] = eval_mode
     result["lpips_mode"] = lpips_metric.mode
+    per_img_mse.sort(key=lambda x: -x[0])
+    result["worst_mse_top5"] = [
+        {"file": fn, "mse": round(m, 2), "psnr": round(p, 4)} for m, p, fn in per_img_mse[:5]
+    ]
+    if compute_components:
+        result["components_energy"] = evaluate_components_energy(model, loader, device)
     return result
 
 
@@ -428,13 +447,17 @@ def main() -> None:
     parser.add_argument("--ckpt-dir", type=Path, help="Directory with <dataset>/best_ema.pt checkpoints")
     parser.add_argument("--ckpt", type=Path, help="Single checkpoint path (paired with --datasets)")
     parser.add_argument("--ckpt-name", default="best_ema.pt")
-    parser.add_argument("--datasets", nargs="+", default=["UIEB", "LSUI", "UFO", "EUVP-s", "EUVP-d"])
-    parser.add_argument("--nr-datasets", nargs="+", default=["CH60", "U45", "SQUID"])
+    parser.add_argument("--datasets", nargs="*", default=["UIEB", "LSUI", "UFO", "EUVP-s", "EUVP-d"])
+    parser.add_argument("--nr-datasets", nargs="*", default=["CH60", "U45", "SQUID"])
     parser.add_argument("--nr-dataset-source", default="UIEB", help="Trained dataset checkpoint used for NR & DUO")
     parser.add_argument("--nr-size", type=int, default=256)
     parser.add_argument("--nr-resize-mode", default="square", choices=["square", "short_side"])
+    parser.add_argument("--eval-mode", default="unified256", choices=["unified256", "native"])
     parser.add_argument("--skip-nr", action="store_true")
     parser.add_argument("--eval-duo", action="store_true", help="Run frozen YOLO11 detection on DUO (1,111 test images)")
+    parser.add_argument("--eval-duo-raw", action="store_true", help="Also run Raw (unenhanced) baseline on DUO")
+    parser.add_argument("--eval-components", action="store_true", help="Log optical vs residual energy attribution")
+    parser.add_argument("--squid-stereo-dir", type=Path, default=None, help="Directory with *_LFT.png/*_RGT.png pairs")
     parser.add_argument("--duo-detector", type=Path, default=DEFAULT_DUO_DETECTOR)
     parser.add_argument("--duo-imgsz", type=int, default=640)
     parser.add_argument("--vgg16-path", type=Path, default=DEFAULT_VGG16_PATH)
@@ -452,12 +475,28 @@ def main() -> None:
     print(f"[Info] LPIPS mode: {lpips_metric.mode} (calibrated={lpips_metric.calibrated})", flush=True)
     nr_ctx = MambaCueNRContext(device=device)
 
-    fr_results: Dict[str, Dict[str, float]] = {}
+    fr_results: Dict[str, Dict[str, object]] = {}
     nr_results: Dict[str, Dict[str, float]] = {}
     duo_results: Optional[Dict[str, float]] = None
+    duo_raw_results: Optional[Dict[str, float]] = None
+    stereo_results: Optional[Dict[str, float]] = None
     metrics_flat: Dict[str, float] = {}
     eff: Optional[Dict[str, float]] = None
-    variant_name = args.variant or "v5_plus"
+    variant_name = args.variant or "v5_gold"
+
+    def _init_eff(m):
+        e = benchmark_efficiency_30(m, device, size=256, runs=30)
+        if args.tta:
+            e["macs_G"] *= 8.0
+            e["flops_G"] *= 8.0
+            e["flops_2x_G"] *= 8.0
+            e["runtime_mean_s"] *= 8.0
+            e["runtime_median_s"] *= 8.0
+            e["fps"] /= 8.0
+        metrics_flat["Params_M"] = e["params_M"]
+        metrics_flat["FLOPs_G"] = e["flops_G"]
+        metrics_flat["Runtime_s"] = e["runtime_mean_s"]
+        return e
 
     for ds in args.datasets:
         ckpt_path = args.ckpt if args.ckpt is not None else (args.ckpt_dir / ds / args.ckpt_name)
@@ -465,26 +504,35 @@ def main() -> None:
         variant_name = var
         model = model.to(device)
         if eff is None:
-            eff = benchmark_efficiency_30(model, device, size=256, runs=30)
-            metrics_flat["Params_M"] = eff["params_M"]
-            metrics_flat["FLOPs_G"] = eff["flops_G"]
-            metrics_flat["Runtime_s"] = eff["runtime_mean_s"]
+            eff = _init_eff(model)
 
-        res = evaluate_fr_full(model, data_root, ds, device, lpips_metric=lpips_metric, nr_ctx=nr_ctx, tta=args.tta)
+        res = evaluate_fr_full(
+            model, data_root, ds, device,
+            lpips_metric=lpips_metric, nr_ctx=nr_ctx, tta=args.tta,
+            eval_mode=args.eval_mode, compute_components=args.eval_components,
+        )
         fr_results[ds] = res
-        metrics_flat[f"{ds}_SSIM"] = res["ssim"]
-        metrics_flat[f"{ds}_PSNR"] = res["psnr"]
-        metrics_flat[f"{ds}_MSE"] = res["mse"]
+        metrics_flat[f"{ds}_SSIM"] = float(res["ssim"])
+        metrics_flat[f"{ds}_PSNR"] = float(res["psnr"])
+        metrics_flat[f"{ds}_MSE"] = float(res["mse"])
         if ds in ("EUVP-s", "EUVP-d"):
-            metrics_flat[f"{ds}_UIQM"] = res["uiqm"]
-            metrics_flat[f"{ds}_UCIQE"] = res["uciqe"]
+            metrics_flat[f"{ds}_UIQM"] = float(res["uiqm"])
+            metrics_flat[f"{ds}_UCIQE"] = float(res["uciqe"])
         print(
-            f"[FR {ds}] PSNR={res['psnr']:.4f} SSIM={res['ssim']:.4f} MS-SSIM={res['ms_ssim']:.4f} "
+            f"[FR {ds} ({args.eval_mode})] PSNR={res['psnr']:.4f} SSIM={res['ssim']:.4f} MS-SSIM={res['ms_ssim']:.4f} "
             f"MSE={res['mse']:.2f} MAE={res['mae']:.2f} LPIPS={res['lpips_vgg']:.4f} "
             f"VIFp={res['vifp']:.4f} PCQI={res['pcqi']:.4f} GMSD={res['gmsd']:.4f} "
             f"dE00={res['deltae00']:.3f} SAM={res['sam_deg']:.3f} EdgeF1={res['edge_f1']:.4f}",
             flush=True,
         )
+        if args.eval_components and res.get("components_energy"):
+            ce = res["components_energy"]
+            print(
+                f"  [Energy {ds}] optical_total={ce['share_optical_total_pct']:.1f}% "
+                f"(base={ce['share_optical_base_pct']:.1f}%, detail={ce['share_optical_detail_pct']:.1f}%), "
+                f"refine={ce['share_refine_pct']:.1f}%",
+                flush=True,
+            )
 
     nr_ckpt = args.ckpt if args.ckpt is not None else (args.ckpt_dir / args.nr_dataset_source / args.ckpt_name)
     if (not args.skip_nr) and nr_ckpt.exists():
@@ -492,10 +540,7 @@ def main() -> None:
         variant_name = var
         model = model.to(device)
         if eff is None:
-            eff = benchmark_efficiency_30(model, device, size=256, runs=30)
-            metrics_flat["Params_M"] = eff["params_M"]
-            metrics_flat["FLOPs_G"] = eff["flops_G"]
-            metrics_flat["Runtime_s"] = eff["runtime_mean_s"]
+            eff = _init_eff(model)
 
         prefix_map = {"CH60": "C60", "U45": "U45", "SQUID": "SQUID"}
         for nr_ds in args.nr_datasets:
@@ -546,13 +591,45 @@ def main() -> None:
             flush=True,
         )
 
+    if args.eval_duo_raw:
+        duo_raw_results = evaluate_duo_detection(
+            enhancer=None,
+            data_root=data_root,
+            device=device,
+            detector_path=args.duo_detector,
+            enhance_long_side=args.duo_imgsz,
+            yolo_imgsz=args.duo_imgsz,
+            tta=False,
+        )
+        print(
+            f"[DUO Raw] mAP50={duo_raw_results['duo_map50']:.4f} mAP50:95={duo_raw_results['duo_map50_95']:.4f} "
+            f"mAP75={duo_raw_results['duo_map75']:.4f} P={duo_raw_results['duo_precision_025']:.4f} "
+            f"R={duo_raw_results['duo_recall_025']:.4f} F1={duo_raw_results['duo_f1_025']:.4f}",
+            flush=True,
+        )
+
+    if args.squid_stereo_dir is not None and nr_ckpt.exists():
+        model, _ = load_v5_checkpoint(nr_ckpt, variant=args.variant, use_raw=args.use_raw)
+        model = model.to(device)
+        stereo_results = evaluate_squid_stereo_matching(
+            enhancer=model, stereo_dir=args.squid_stereo_dir, device=device, long_side=512
+        )
+        print(
+            f"[SQUID Stereo N={stereo_results['pairs']}] Raw match/inlier="
+            f"{stereo_results['raw_stereo_match']:.1f}/{stereo_results['raw_stereo_inlier']:.1f} -> "
+            f"Enh match/inlier={stereo_results['enh_stereo_match']:.1f}/{stereo_results['enh_stereo_inlier']:.1f} "
+            f"(inlier gain={stereo_results['inlier_gain_pct']:+.1f}%)",
+            flush=True,
+        )
+
     assert eff is not None, "No checkpoint evaluated."
     scorecard = compute_scorecard(metrics_flat)
     payload = {
         "variant": variant_name,
         "tta": args.tta,
         "protocol": {
-            "fr_size": 256,
+            "eval_mode": args.eval_mode,
+            "fr_size": 256 if args.eval_mode == "unified256" else "native",
             "nr_size": args.nr_size,
             "nr_resize_mode": args.nr_resize_mode,
             "lpips_mode": lpips_metric.mode,
@@ -563,6 +640,8 @@ def main() -> None:
         "full_reference": fr_results,
         "non_reference": nr_results,
         "duo_detection": duo_results,
+        "duo_detection_raw": duo_raw_results,
+        "squid_stereo_matching": stereo_results,
         "scorecard": scorecard,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)

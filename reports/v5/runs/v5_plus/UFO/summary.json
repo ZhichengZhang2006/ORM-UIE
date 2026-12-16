@@ -1,0 +1,11 @@
+{
+  "dataset": "UFO",
+  "variant": "v5_plus",
+  "parameters": 371653,
+  "epochs": 450,
+  "best_ema_psnr": 30.048925768534342,
+  "best_ema_psnr_epoch": 450,
+  "best_ema_combo_epoch": 446,
+  "best_ema_sha256": "3a187941934b134995b3d74c109b4016104f1611ed8d8f2fe20cffbd114e75ad",
+  "best_ema_psnr_sha256": "1ccb748f918558614aaefbe4a350fb4a60c7d5d2bb2be5ba8f2a472cf11b42c9"
+}

@@ -1,0 +1,11 @@
+{
+  "dataset": "EUVP-s",
+  "variant": "v5_plus",
+  "parameters": 371653,
+  "epochs": 400,
+  "best_ema_psnr": 29.623284497392287,
+  "best_ema_psnr_epoch": 400,
+  "best_ema_combo_epoch": 400,
+  "best_ema_sha256": "0be357de4b261a57c8e0183f534e614d821b8d633a77aa80c38732c8ee963a1e",
+  "best_ema_psnr_sha256": "21a59a66aea1c71ef2bf2ae1a06c369edbc3ffb490a474da7c838c667425879f"
+}

@@ -1,0 +1,26 @@
+{
+  "dataset": "LSUI",
+  "variant": "v5_plus",
+  "parameters": 371653,
+  "epochs": 360,
+  "batch_size": 32,
+  "train_count": 3423,
+  "val_count": 428,
+  "lr": 0.0008,
+  "min_lr": 1e-06,
+  "loss_weights": {
+    "charb": 1.0,
+    "mse": 0.0,
+    "logmse": 0.15,
+    "ssim_box5": 0.35,
+    "ssim_gauss11": 0.25,
+    "fft": 0.05,
+    "grad": 0.06,
+    "vgg": 0.06,
+    "lab": 0.05,
+    "sam": 0.02
+  },
+  "cutmix_prob": 0.25,
+  "clean_tail_ratio": 0.15,
+  "seed": 42
+}

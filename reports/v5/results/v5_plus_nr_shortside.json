@@ -1,0 +1,201 @@
+{
+  "variant": "v5_plus",
+  "tta": false,
+  "protocol": {
+    "fr_size": 256,
+    "nr_size": 256,
+    "nr_resize_mode": "short_side",
+    "lpips_mode": "official_lpips_vgg_v0.1",
+    "efficiency_runs": 30,
+    "flops_convention": "thop_2x_macs"
+  },
+  "efficiency": {
+    "params": 371653,
+    "params_M": 0.371653,
+    "thop_params": 367725,
+    "thop_params_M": 0.367725,
+    "macs_G": 0.5653261,
+    "flops_G": 1.1306522,
+    "flops_2x_G": 1.1306522,
+    "runtime_mean_s": 0.010410018157958983,
+    "runtime_median_s": 0.010175487995147704,
+    "fps": 96.06131178891842
+  },
+  "full_reference": {},
+  "non_reference": {
+    "CH60": {
+      "uiqm": 3.483389679315589,
+      "uicm": 4.758795964041825,
+      "uism": 7.82889199519478,
+      "uiconm": 0.2901350451566559,
+      "uciqe": 0.36354910632502146,
+      "ccf": 20.672944205118863,
+      "entropy": 7.266128147797564,
+      "ag": 5.604090129366395,
+      "sf": 13.584020511023782,
+      "colorfulness": 43.56837658363769,
+      "rms_contrast": 48.728720665614865,
+      "niqe": 5.365850596133189,
+      "uranker": 1.2977106273795167,
+      "sift_kp": 785.0166666666667,
+      "sift_kp_512": 401.21666666666664,
+      "orb_kp": 1204.5833333333333,
+      "akaze_kp": 244.25,
+      "sift_match": 455.96666666666664,
+      "sift_inlier": 453.3666666666667,
+      "canny_pct": 10.737343821079842,
+      "sal_contrast": 0.3630423868695895,
+      "raw_sift_kp": 338.03333333333336,
+      "raw_sift_kp_512": 252.61666666666667,
+      "count": 60
+    },
+    "U45": {
+      "uiqm": 3.465529148338836,
+      "uicm": 5.8503048634814565,
+      "uism": 7.859828276814277,
+      "uiconm": 0.2739751240582335,
+      "uciqe": 0.3974119083949283,
+      "ccf": 29.451131734995613,
+      "entropy": 7.582566798425083,
+      "ag": 9.980526484676119,
+      "sf": 20.3405548994495,
+      "colorfulness": 53.879092297031185,
+      "rms_contrast": 55.41444558944789,
+      "niqe": 4.1410611724766,
+      "uranker": 1.9504148989915848,
+      "sift_kp": 692.9111111111112,
+      "sift_kp_512": 446.06666666666666,
+      "orb_kp": 1259.7555555555555,
+      "akaze_kp": 217.66666666666666,
+      "sift_match": 407.46666666666664,
+      "sift_inlier": 405.97777777777776,
+      "canny_pct": 17.120225694444443,
+      "sal_contrast": 0.35402063462469313,
+      "raw_sift_kp": 330.64444444444445,
+      "raw_sift_kp_512": 293.02222222222224,
+      "count": 45
+    }
+  },
+  "duo_detection": null,
+  "scorecard": {
+    "evaluated_metrics": 14,
+    "rank1_count": 7,
+    "rank1_pct": 50.0,
+    "top3_count": 10,
+    "top3_pct": 71.42857142857143,
+    "rows": [
+      {
+        "metric": "C60_UCIQE",
+        "ours": 0.36354910632502146,
+        "best_peer": 0.501892,
+        "rank": 7,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "C60_NIQE",
+        "ours": 5.365850596133189,
+        "best_peer": 5.0298,
+        "rank": 3,
+        "total": 11,
+        "higher_is_better": false
+      },
+      {
+        "metric": "C60_Uranker",
+        "ours": 1.2977106273795167,
+        "best_peer": 1.6102,
+        "rank": 8,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "C60_Entropy",
+        "ours": 7.266128147797564,
+        "best_peer": 7.39,
+        "rank": 6,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "C60_UIQM",
+        "ours": 3.483389679315589,
+        "best_peer": 4.1013,
+        "rank": 5,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "U45_UCIQE",
+        "ours": 0.3974119083949283,
+        "best_peer": 0.390272,
+        "rank": 1,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "U45_NIQE",
+        "ours": 4.1410611724766,
+        "best_peer": 4.144,
+        "rank": 1,
+        "total": 11,
+        "higher_is_better": false
+      },
+      {
+        "metric": "U45_Uranker",
+        "ours": 1.9504148989915848,
+        "best_peer": 1.9722,
+        "rank": 2,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "U45_Entropy",
+        "ours": 7.582566798425083,
+        "best_peer": 7.5508,
+        "rank": 1,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "U45_UIQM",
+        "ours": 3.465529148338836,
+        "best_peer": 3.599741,
+        "rank": 3,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "Params_M",
+        "ours": 0.371653,
+        "best_peer": 0.452,
+        "rank": 1,
+        "total": 11,
+        "higher_is_better": false
+      },
+      {
+        "metric": "FLOPs_G",
+        "ours": 1.1306522,
+        "best_peer": 6.251,
+        "rank": 1,
+        "total": 11,
+        "higher_is_better": false
+      },
+      {
+        "metric": "Runtime_s",
+        "ours": 0.010410018157958983,
+        "best_peer": 0.0176,
+        "rank": 1,
+        "total": 11,
+        "higher_is_better": false
+      },
+      {
+        "metric": "Keypoints",
+        "ours": 401.21666666666664,
+        "best_peer": 380.8,
+        "rank": 1,
+        "total": 11,
+        "higher_is_better": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "variant": "v5_plus",
+  "tta": false,
+  "protocol": {
+    "fr_size": 256,
+    "nr_size": 256,
+    "nr_resize_mode": "square",
+    "lpips_mode": "official_lpips_vgg_v0.1",
+    "efficiency_runs": 30,
+    "flops_convention": "thop_2x_macs"
+  },
+  "efficiency": {
+    "params": 371653,
+    "params_M": 0.371653,
+    "thop_params": 367725,
+    "thop_params_M": 0.367725,
+    "macs_G": 0.5653261,
+    "flops_G": 1.1306522,
+    "flops_2x_G": 1.1306522,
+    "runtime_mean_s": 0.010275396315256756,
+    "runtime_median_s": 0.01027020788192749,
+    "fps": 97.31984726615507
+  },
+  "full_reference": {},
+  "non_reference": {
+    "SQUID": {
+      "uiqm": 3.3149002248210158,
+      "uicm": 4.454878142094788,
+      "uism": 7.186232669651972,
+      "uiconm": 0.29848632390728524,
+      "uciqe": 0.38201639458568154,
+      "ccf": 18.722670109920152,
+      "entropy": 7.185433468077289,
+      "ag": 3.722832587820949,
+      "sf": 9.966165620335392,
+      "colorfulness": 57.02561277154945,
+      "rms_contrast": 46.37300650358729,
+      "niqe": 6.22694866092795,
+      "uranker": 0.7792030478778639,
+      "sift_kp": 238.68421052631578,
+      "sift_kp_512": 228.08771929824562,
+      "orb_kp": 496.2456140350877,
+      "akaze_kp": 56.228070175438596,
+      "sift_match": 146.75438596491227,
+      "sift_inlier": 144.82456140350877,
+      "canny_pct": 5.79767059861568,
+      "sal_contrast": 0.38032939167399155,
+      "raw_sift_kp": 73.36842105263158,
+      "raw_sift_kp_512": 73.36842105263158,
+      "count": 57
+    }
+  },
+  "duo_detection": null,
+  "scorecard": {
+    "evaluated_metrics": 3,
+    "rank1_count": 3,
+    "rank1_pct": 100.0,
+    "top3_count": 3,
+    "top3_pct": 100.0,
+    "rows": [
+      {
+        "metric": "Params_M",
+        "ours": 0.371653,
+        "best_peer": 0.452,
+        "rank": 1,
+        "total": 11,
+        "higher_is_better": false
+      },
+      {
+        "metric": "FLOPs_G",
+        "ours": 1.1306522,
+        "best_peer": 6.251,
+        "rank": 1,
+        "total": 11,
+        "higher_is_better": false
+      },
+      {
+        "metric": "Runtime_s",
+        "ours": 0.010275396315256756,
+        "best_peer": 0.0176,
+        "rank": 1,
+        "total": 11,
+        "higher_is_better": false
+      }
+    ]
+  }
+}
