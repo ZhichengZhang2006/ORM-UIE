@@ -48,9 +48,9 @@ run_one "A4_no_multiscale"   --seed 42 --no-multiscale
 run_one "A5_no_refine"       --seed 42 --no-refine
 
 # Loss ablations
-run_one "L1_logmse_no_mse"   --seed 42 --w-mse 0.0 --w-logmse 0.15
-run_one "L2_no_color"        --seed 42 --w-lab 0.0 --w-sam 0.0
-run_one "L3_no_vgg"          --seed 42 --w-vgg 0.0
+run_one "L1_mse_only_no_logmse" --seed 42 --w-mse 0.5 --w-logmse 0.0
+run_one "L2_no_color"           --seed 42 --w-lab 0.0 --w-sam 0.0
+run_one "L3_no_vgg"             --seed 42 --w-vgg 0.0
 
 # Multi-seed significance (combine with main seed=42 for 3-seed mean +/- std)
 run_one "S2_seed123"         --seed 123

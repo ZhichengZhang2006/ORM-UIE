@@ -1,0 +1,33 @@
+{
+  "dataset": "EUVP-d",
+  "variant": "v5_gold",
+  "parameters": 379121,
+  "epochs": 160,
+  "batch_size": 32,
+  "train_count": 4440,
+  "val_count": 555,
+  "lr": 0.0006,
+  "min_lr": 1e-06,
+  "loss_weights": {
+    "charb": 1.0,
+    "mse": 0.5,
+    "logmse": 0.0,
+    "ssim_box5": 0.0,
+    "ssim_gauss11": 0.35,
+    "fft": 0.05,
+    "grad": 0.05,
+    "vgg": 0.05,
+    "lab": 0.05,
+    "sam": 0.02
+  },
+  "cutmix_prob": 0.25,
+  "clean_tail_ratio": 0.15,
+  "model_kwargs": {
+    "use_optical": true,
+    "use_global_tone": true,
+    "use_spectral": true,
+    "use_multiscale": true,
+    "use_refine": true
+  },
+  "seed": 42
+}

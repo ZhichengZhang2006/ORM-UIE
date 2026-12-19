@@ -1,0 +1,250 @@
+{
+  "variant": "v5_gold",
+  "tta": false,
+  "protocol": {
+    "eval_mode": "native",
+    "fr_size": "native",
+    "nr_size": 256,
+    "nr_resize_mode": "square",
+    "lpips_mode": "official_lpips_vgg_v0.1",
+    "efficiency_runs": 30,
+    "flops_convention": "thop_2x_macs"
+  },
+  "efficiency": {
+    "params": 379121,
+    "params_M": 0.379121,
+    "thop_params": 376801,
+    "thop_params_M": 0.376801,
+    "macs_G": 0.513678692,
+    "flops_G": 1.027357384,
+    "flops_2x_G": 1.027357384,
+    "runtime_mean_s": 0.009749981943766275,
+    "runtime_median_s": 0.009667072296142578,
+    "fps": 102.56429250511152
+  },
+  "full_reference": {
+    "UFO": {
+      "ssim_box5": 0.8694831271966298,
+      "psnr": 28.01776100365798,
+      "mse": 128.54454026196478,
+      "mae": 8.000479261363116,
+      "ssim": 0.8680448996305543,
+      "ssim_gauss11": 0.8772200142714339,
+      "vifp": 0.5139514968808048,
+      "pcqi": 0.8541102470682116,
+      "gmsd": 0.035076574895263835,
+      "deltae00": 4.497277230239115,
+      "deltae76": 5.886971349090635,
+      "sam_deg": 3.6013422838026403,
+      "edge_f1": 0.9196208780788504,
+      "sal_corr": 0.9936798155557852,
+      "ms_ssim": 0.9689392218987147,
+      "lpips_vgg": 0.18978585861623287,
+      "uiqm": 3.2249104007176403,
+      "uicm": 7.086194540218415,
+      "uism": 7.41921054022377,
+      "uiconm": 0.23331939757653905,
+      "uciqe": 0.39590613023587196,
+      "ccf": 29.69978195430324,
+      "entropy": 7.090977696884902,
+      "ag": 7.661015138002593,
+      "sf": 15.939687303153717,
+      "colorfulness": 65.04173375119379,
+      "rms_contrast": 43.27094647450627,
+      "niqe": 4.749055360910169,
+      "uranker": 1.325960423797369,
+      "count": 120,
+      "eval_mode": "native",
+      "lpips_mode": "official_lpips_vgg_v0.1",
+      "worst_mse_top5": [
+        {
+          "file": "set_u25.jpg",
+          "mse": 1142.71,
+          "psnr": 17.5514
+        },
+        {
+          "file": "set_u27.jpg",
+          "mse": 1132.66,
+          "psnr": 17.5898
+        },
+        {
+          "file": "set_f46.jpg",
+          "mse": 477.48,
+          "psnr": 21.3412
+        },
+        {
+          "file": "set_u5.jpg",
+          "mse": 273.17,
+          "psnr": 23.7665
+        },
+        {
+          "file": "set_o3.jpg",
+          "mse": 272.07,
+          "psnr": 23.7839
+        }
+      ]
+    },
+    "EUVP-s": {
+      "ssim_box5": 0.8248087282050146,
+      "psnr": 26.550580866193446,
+      "mse": 176.77147182445555,
+      "mae": 9.183127445399851,
+      "ssim": 0.8232047940181363,
+      "ssim_gauss11": 0.8334999380526251,
+      "vifp": 0.4484158941878874,
+      "pcqi": 0.747951402913577,
+      "gmsd": 0.03170291235905578,
+      "deltae00": 4.546311181432871,
+      "deltae76": 5.788059283716923,
+      "sam_deg": 3.133293208853604,
+      "edge_f1": 0.9084324448260623,
+      "sal_corr": 0.9948365357329598,
+      "ms_ssim": 0.9702444473902384,
+      "lpips_vgg": 0.23633464633329818,
+      "uiqm": 3.252228435275303,
+      "uicm": 6.256501380842626,
+      "uism": 7.524166322394113,
+      "uiconm": 0.23883556102496611,
+      "uciqe": 0.3837459220665066,
+      "ccf": 30.018111434951948,
+      "entropy": 7.183239796852328,
+      "ag": 8.40309148449674,
+      "sf": 16.954052981069733,
+      "colorfulness": 59.63580292437577,
+      "rms_contrast": 44.11300176814039,
+      "niqe": 4.533989270359209,
+      "uranker": 1.48741442999339,
+      "count": 219,
+      "eval_mode": "native",
+      "lpips_mode": "official_lpips_vgg_v0.1",
+      "worst_mse_top5": [
+        {
+          "file": "im_u1604_.jpg",
+          "mse": 995.45,
+          "psnr": 18.1506
+        },
+        {
+          "file": "im_f737_.jpg",
+          "mse": 622.47,
+          "psnr": 20.1896
+        },
+        {
+          "file": "im_f279_.jpg",
+          "mse": 527.66,
+          "psnr": 20.9073
+        },
+        {
+          "file": "im_f346_.jpg",
+          "mse": 503.53,
+          "psnr": 21.1106
+        },
+        {
+          "file": "im_f467_.jpg",
+          "mse": 502.69,
+          "psnr": 21.1178
+        }
+      ]
+    }
+  },
+  "non_reference": {},
+  "duo_detection": null,
+  "duo_detection_raw": null,
+  "squid_stereo_matching": null,
+  "scorecard": {
+    "evaluated_metrics": 11,
+    "rank1_count": 3,
+    "rank1_pct": 27.272727272727273,
+    "top3_count": 6,
+    "top3_pct": 54.54545454545455,
+    "rows": [
+      {
+        "metric": "UFO_SSIM",
+        "ours": 0.8680448996305543,
+        "best_peer": 0.8794,
+        "rank": 2,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "UFO_PSNR",
+        "ours": 28.01776100365798,
+        "best_peer": 28.6144,
+        "rank": 3,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "UFO_MSE",
+        "ours": 128.54454026196478,
+        "best_peer": 112.8465,
+        "rank": 3,
+        "total": 11,
+        "higher_is_better": false
+      },
+      {
+        "metric": "EUVP-s_SSIM",
+        "ours": 0.8232047940181363,
+        "best_peer": 0.9157,
+        "rank": 10,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "EUVP-s_PSNR",
+        "ours": 26.550580866193446,
+        "best_peer": 30.0251,
+        "rank": 7,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "EUVP-s_MSE",
+        "ours": 176.77147182445555,
+        "best_peer": 79.72065,
+        "rank": 6,
+        "total": 10,
+        "higher_is_better": false
+      },
+      {
+        "metric": "EUVP-s_UIQM",
+        "ours": 3.252228435275303,
+        "best_peer": 3.702539,
+        "rank": 5,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "EUVP-s_UCIQE",
+        "ours": 0.3837459220665066,
+        "best_peer": 0.469637,
+        "rank": 5,
+        "total": 9,
+        "higher_is_better": true
+      },
+      {
+        "metric": "Params_M",
+        "ours": 0.379121,
+        "best_peer": 0.452,
+        "rank": 1,
+        "total": 11,
+        "higher_is_better": false
+      },
+      {
+        "metric": "FLOPs_G",
+        "ours": 1.027357384,
+        "best_peer": 6.251,
+        "rank": 1,
+        "total": 11,
+        "higher_is_better": false
+      },
+      {
+        "metric": "Runtime_s",
+        "ours": 0.009749981943766275,
+        "best_peer": 0.0176,
+        "rank": 1,
+        "total": 11,
+        "higher_is_better": false
+      }
+    ]
+  }
+}

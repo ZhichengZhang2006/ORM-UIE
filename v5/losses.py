@@ -224,17 +224,17 @@ class VGG19PerceptualLoss(nn.Module):
 
 
 class ORMv5Loss(nn.Module):
-    """Principled 5-family loss (Fidelity + Gauss11-SSIM + Freq/Grad + CIE Lab/SAM + VGG19).
+    """Principled 5-family loss (Charbonnier + PSNRLoss + Tail-MSE + Gauss11-SSIM + Freq/Grad + CIE Lab/SAM + VGG19).
 
-    Default weights remove box5_ssim (no metric-hacking toward MambaCue's 5x5 SSIM) and
-    replace log-MSE with balanced L2 MSE (w_mse=0.5) to eliminate tail-MSE outliers.
+    Uses standard HINet/NAFNet PSNRLoss (w_logmse=0.15) for high-PSNR precision alongside
+    w_mse=1.5 to suppress tail-MSE outliers, with w_ssim_box5=0.0 (no metric hacking).
     """
 
     def __init__(
         self,
         w_charb: float = 1.0,
-        w_mse: float = 0.5,
-        w_logmse: float = 0.0,
+        w_mse: float = 1.5,
+        w_logmse: float = 0.15,
         w_ssim_box5: float = 0.0,
         w_ssim_gauss11: float = 0.35,
         w_fft: float = 0.05,

@@ -242,11 +242,12 @@ class LPIPSVGGMetric(nn.Module):
         return total
 
 
-def _gaussian_kernel_2d(win_size: int, sigma: float) -> np.ndarray:
-    coords = np.arange(win_size, dtype=np.float64) - (win_size - 1) / 2.0
-    g1d = np.exp(-(coords ** 2) / (2.0 * sigma * sigma))
-    g1d /= g1d.sum()
-    return np.outer(g1d, g1d)
+def _conv2d_valid_separable(img: np.ndarray, g1d: np.ndarray) -> np.ndarray:
+    """Exact separable 2D valid convolution matching scipy.signal.convolve2d(img, outer(g1d, g1d), 'valid')."""
+    from scipy.ndimage import convolve1d
+    r = (g1d.size - 1) // 2
+    tmp = convolve1d(img, g1d, axis=0, mode="constant")[r:-r, :]
+    return convolve1d(tmp, g1d, axis=1, mode="constant")[:, r:-r]
 
 
 def compute_vifp(pred_rgb01: np.ndarray, gt_rgb01: np.ndarray, sigma_nsq: float = 2.0) -> float:
@@ -260,22 +261,24 @@ def compute_vifp(pred_rgb01: np.ndarray, gt_rgb01: np.ndarray, sigma_nsq: float 
     for scale in range(1, 5):
         n = 2 ** (4 - scale + 1) + 1  # 17, 9, 5, 3
         sd = n / 5.0
-        win = _gaussian_kernel_2d(n, sd)
+        coords = np.arange(n, dtype=np.float64) - (n - 1) / 2.0
+        g1d = np.exp(-(coords ** 2) / (2.0 * sd * sd))
+        g1d /= g1d.sum()
         if scale > 1:
-            ref = convolve2d(ref, win, mode="valid")[::2, ::2]
-            dist = convolve2d(dist, win, mode="valid")[::2, ::2]
+            ref = _conv2d_valid_separable(ref, g1d)[::2, ::2]
+            dist = _conv2d_valid_separable(dist, g1d)[::2, ::2]
 
         if ref.shape[0] < n or ref.shape[1] < n:
             break
 
-        mu1 = convolve2d(ref, win, mode="valid")
-        mu2 = convolve2d(dist, win, mode="valid")
+        mu1 = _conv2d_valid_separable(ref, g1d)
+        mu2 = _conv2d_valid_separable(dist, g1d)
         mu1_sq = mu1 * mu1
         mu2_sq = mu2 * mu2
         mu1_mu2 = mu1 * mu2
-        sigma1_sq = np.maximum(convolve2d(ref * ref, win, mode="valid") - mu1_sq, 0.0)
-        sigma2_sq = np.maximum(convolve2d(dist * dist, win, mode="valid") - mu2_sq, 0.0)
-        sigma12 = convolve2d(ref * dist, win, mode="valid") - mu1_mu2
+        sigma1_sq = np.maximum(_conv2d_valid_separable(ref * ref, g1d) - mu1_sq, 0.0)
+        sigma2_sq = np.maximum(_conv2d_valid_separable(dist * dist, g1d) - mu2_sq, 0.0)
+        sigma12 = _conv2d_valid_separable(ref * dist, g1d) - mu1_mu2
 
         g = sigma12 / (sigma1_sq + eps)
         sv_sq = sigma2_sq - g * sigma12

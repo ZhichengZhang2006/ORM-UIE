@@ -1,0 +1,11 @@
+{
+  "dataset": "UFO",
+  "variant": "v5_gold",
+  "parameters": 379121,
+  "epochs": 360,
+  "best_ema_psnr": 28.543645159403482,
+  "best_ema_psnr_epoch": 360,
+  "best_ema_combo_epoch": 360,
+  "best_ema_sha256": "76c25af63c92ef43a2d4f1ac4f2c0a6511ff9e097bbc24f5ca3f1d0e005d8159",
+  "best_ema_psnr_sha256": "ae8ed070dfbab9447538615bf27b562ad00034aeafd58ef940734470c2f438ee"
+}
