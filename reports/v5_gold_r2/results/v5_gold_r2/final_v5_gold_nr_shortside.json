@@ -1,0 +1,204 @@
+{
+  "variant": "v5_gold",
+  "tta": false,
+  "protocol": {
+    "eval_mode": "unified256",
+    "fr_size": 256,
+    "nr_size": 256,
+    "nr_resize_mode": "short_side",
+    "lpips_mode": "official_lpips_vgg_v0.1",
+    "efficiency_runs": 30,
+    "flops_convention": "thop_2x_macs"
+  },
+  "efficiency": {
+    "params": 379121,
+    "params_M": 0.379121,
+    "thop_params": 376801,
+    "thop_params_M": 0.376801,
+    "macs_G": 0.513678692,
+    "flops_G": 1.027357384,
+    "flops_2x_G": 1.027357384,
+    "runtime_mean_s": 0.007367168029149373,
+    "runtime_median_s": 0.007365632057189942,
+    "fps": 135.73736828634026
+  },
+  "full_reference": {},
+  "non_reference": {
+    "CH60": {
+      "uiqm": 3.4602195561909195,
+      "uicm": 4.811100250005509,
+      "uism": 7.8175611968087155,
+      "uiconm": 0.28417774948204355,
+      "uciqe": 0.3692368573097309,
+      "ccf": 21.01822624461543,
+      "entropy": 7.29164884636091,
+      "ag": 5.743693084182697,
+      "sf": 13.850864887136755,
+      "colorfulness": 43.84184666597164,
+      "rms_contrast": 49.53971281019366,
+      "niqe": 5.336992176285151,
+      "uranker": 1.3492699871460596,
+      "sift_kp": 807.5,
+      "sift_kp_512": 404.9,
+      "orb_kp": 1222.0166666666667,
+      "akaze_kp": 256.1,
+      "sift_match": 470.1333333333333,
+      "sift_inlier": 465.96666666666664,
+      "canny_pct": 10.927899564445884,
+      "sal_contrast": 0.3688787880043189,
+      "raw_sift_kp": 338.03333333333336,
+      "raw_sift_kp_512": 252.61666666666667,
+      "count": 60
+    },
+    "U45": {
+      "uiqm": 3.4493107164543977,
+      "uicm": 5.902557515205159,
+      "uism": 7.838072103377024,
+      "uiconm": 0.27082367980263944,
+      "uciqe": 0.39433361832920055,
+      "ccf": 29.273749855944207,
+      "entropy": 7.582032301141113,
+      "ag": 9.89888331471474,
+      "sf": 20.15263869815562,
+      "colorfulness": 53.82715856808061,
+      "rms_contrast": 55.51481500300495,
+      "niqe": 4.160109765507765,
+      "uranker": 1.9824905821018748,
+      "sift_kp": 683.0444444444445,
+      "sift_kp_512": 438.4888888888889,
+      "orb_kp": 1233.5333333333333,
+      "akaze_kp": 214.13333333333333,
+      "sift_match": 401.24444444444447,
+      "sift_inlier": 399.2888888888889,
+      "canny_pct": 16.82373046875,
+      "sal_contrast": 0.35383781294027966,
+      "raw_sift_kp": 330.64444444444445,
+      "raw_sift_kp_512": 293.02222222222224,
+      "count": 45
+    }
+  },
+  "duo_detection": null,
+  "duo_detection_raw": null,
+  "squid_stereo_matching": null,
+  "scorecard": {
+    "evaluated_metrics": 14,
+    "rank1_count": 7,
+    "rank1_pct": 50.0,
+    "top3_count": 9,
+    "top3_pct": 64.28571428571429,
+    "rows": [
+      {
+        "metric": "C60_UCIQE",
+        "ours": 0.3692368573097309,
+        "best_peer": 0.501892,
+        "rank": 4,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "C60_NIQE",
+        "ours": 5.336992176285151,
+        "best_peer": 5.0298,
+        "rank": 3,
+        "total": 11,
+        "higher_is_better": false
+      },
+      {
+        "metric": "C60_Uranker",
+        "ours": 1.3492699871460596,
+        "best_peer": 1.6102,
+        "rank": 7,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "C60_Entropy",
+        "ours": 7.29164884636091,
+        "best_peer": 7.39,
+        "rank": 5,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "C60_UIQM",
+        "ours": 3.4602195561909195,
+        "best_peer": 4.1013,
+        "rank": 5,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "U45_UCIQE",
+        "ours": 0.39433361832920055,
+        "best_peer": 0.390272,
+        "rank": 1,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "U45_NIQE",
+        "ours": 4.160109765507765,
+        "best_peer": 4.144,
+        "rank": 2,
+        "total": 11,
+        "higher_is_better": false
+      },
+      {
+        "metric": "U45_Uranker",
+        "ours": 1.9824905821018748,
+        "best_peer": 1.9722,
+        "rank": 1,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "U45_Entropy",
+        "ours": 7.582032301141113,
+        "best_peer": 7.5508,
+        "rank": 1,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "U45_UIQM",
+        "ours": 3.4493107164543977,
+        "best_peer": 3.599741,
+        "rank": 5,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "Params_M",
+        "ours": 0.379121,
+        "best_peer": 0.452,
+        "rank": 1,
+        "total": 11,
+        "higher_is_better": false
+      },
+      {
+        "metric": "FLOPs_G",
+        "ours": 1.027357384,
+        "best_peer": 6.251,
+        "rank": 1,
+        "total": 11,
+        "higher_is_better": false
+      },
+      {
+        "metric": "Runtime_s",
+        "ours": 0.007367168029149373,
+        "best_peer": 0.0176,
+        "rank": 1,
+        "total": 11,
+        "higher_is_better": false
+      },
+      {
+        "metric": "Keypoints",
+        "ours": 404.9,
+        "best_peer": 380.8,
+        "rank": 1,
+        "total": 11,
+        "higher_is_better": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "dataset": "LSUI",
+  "variant": "v5_gold",
+  "parameters": 379121,
+  "epochs": 360,
+  "best_ema_psnr": 30.717350266804203,
+  "best_ema_psnr_epoch": 360,
+  "best_ema_combo_epoch": 360,
+  "best_ema_sha256": "86a4478c7f6da3405cbf730e53906f02d40ba6e53f48769d64fac2a7c3f4f542",
+  "best_ema_psnr_sha256": "19207cb1be3605a7b5c317ef5f056234c15166c7567f3e1affdc7950c5b9f121"
+}

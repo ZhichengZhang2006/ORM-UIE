@@ -1,0 +1,11 @@
+{
+  "dataset": "UIEB",
+  "variant": "v5_gold",
+  "parameters": 379121,
+  "epochs": 180,
+  "best_ema_psnr": 24.081747012191943,
+  "best_ema_psnr_epoch": 112,
+  "best_ema_combo_epoch": 112,
+  "best_ema_sha256": "4a33c7ec5b894a626b9f1c254f52ada100b4675943ef4d78c7e54e871dcb9d94",
+  "best_ema_psnr_sha256": "366b2617e5df4d518ebef5ddc674e89085a586ebb4add16ed15c119f845b2d68"
+}

@@ -1,0 +1,712 @@
+{
+  "variant": "v5_gold",
+  "tta": false,
+  "protocol": {
+    "eval_mode": "unified256",
+    "fr_size": 256,
+    "nr_size": 256,
+    "nr_resize_mode": "square",
+    "lpips_mode": "official_lpips_vgg_v0.1",
+    "efficiency_runs": 30,
+    "flops_convention": "thop_2x_macs"
+  },
+  "efficiency": {
+    "params": 379121,
+    "params_M": 0.379121,
+    "thop_params": 376801,
+    "thop_params_M": 0.376801,
+    "macs_G": 0.513678692,
+    "flops_G": 1.027357384,
+    "flops_2x_G": 1.027357384,
+    "runtime_mean_s": 0.007515647983551025,
+    "runtime_median_s": 0.00744704008102417,
+    "fps": 133.05572615809447
+  },
+  "full_reference": {
+    "UIEB": {
+      "ssim_box5": 0.9198187670011199,
+      "psnr": 24.63247628479864,
+      "mse": 429.69499067077305,
+      "mae": 14.267032128764662,
+      "ssim": 0.919344660022357,
+      "ssim_gauss11": 0.9212492080666489,
+      "vifp": 0.7798343507938399,
+      "pcqi": 0.9184907175020159,
+      "gmsd": 0.03832116138586106,
+      "deltae00": 7.620153448053487,
+      "deltae76": 10.011521201930405,
+      "sam_deg": 5.545992395801332,
+      "edge_f1": 0.9023100552498126,
+      "sal_corr": 0.9491688361299926,
+      "ms_ssim": 0.9576550072498535,
+      "lpips_vgg": 0.10671699128710152,
+      "uiqm": 3.4818820732513136,
+      "uicm": 5.8408381338540805,
+      "uism": 7.962558045531785,
+      "uiconm": 0.27013874277154193,
+      "uciqe": 0.3854630425844312,
+      "ccf": 28.384074744425597,
+      "entropy": 7.46928962737397,
+      "ag": 9.17479656043172,
+      "sf": 19.09151618182568,
+      "colorfulness": 51.66038861624643,
+      "rms_contrast": 53.85327032909425,
+      "niqe": 4.643012915211302,
+      "uranker": 2.0149879720103874,
+      "count": 89,
+      "eval_mode": "unified256",
+      "lpips_mode": "official_lpips_vgg_v0.1",
+      "worst_mse_top5": [
+        {
+          "file": "850_img_.png",
+          "mse": 3105.21,
+          "psnr": 13.2099
+        },
+        {
+          "file": "263_img_.png",
+          "mse": 2521.86,
+          "psnr": 14.1136
+        },
+        {
+          "file": "769_img_.png",
+          "mse": 2331.16,
+          "psnr": 14.4551
+        },
+        {
+          "file": "860_img_.png",
+          "mse": 1934.28,
+          "psnr": 15.2656
+        },
+        {
+          "file": "905_img_.png",
+          "mse": 1863.65,
+          "psnr": 15.4272
+        }
+      ],
+      "components_energy": {
+        "rms_base_bias": 0.12562184487835745,
+        "rms_detail": 0.024941551823461992,
+        "rms_refine": 0.029271275663141454,
+        "rms_total_delta": 0.1425061233425408,
+        "share_optical_base_pct": 69.85407387036989,
+        "share_optical_detail_pct": 13.869156317556492,
+        "share_optical_total_pct": 83.72323018792638,
+        "share_refine_pct": 16.27676981207362
+      }
+    },
+    "LSUI": {
+      "ssim_box5": 0.9280260400237325,
+      "psnr": 30.780755586151223,
+      "mse": 114.79210673713551,
+      "mae": 7.066284487597453,
+      "ssim": 0.927277940447776,
+      "ssim_gauss11": 0.931956613556408,
+      "vifp": 0.7074779355643979,
+      "pcqi": 0.8964569460228963,
+      "gmsd": 0.01974889877627303,
+      "deltae00": 4.225195816282755,
+      "deltae76": 5.2395940787570545,
+      "sam_deg": 3.170564336909888,
+      "edge_f1": 0.9307966498861394,
+      "sal_corr": 0.9940734802726587,
+      "ms_ssim": 0.9808877120229685,
+      "lpips_vgg": 0.12209578408102427,
+      "uiqm": 3.3454504634187088,
+      "uicm": 5.680963979472954,
+      "uism": 7.664581322611871,
+      "uiconm": 0.2578514850866461,
+      "uciqe": 0.3717546675406532,
+      "ccf": 26.082013113990637,
+      "entropy": 7.255145966853311,
+      "ag": 7.737344274613322,
+      "sf": 15.73282539419039,
+      "colorfulness": 47.86853157670643,
+      "rms_contrast": 46.00155817692923,
+      "niqe": 5.165941305211295,
+      "uranker": 1.7088449999133004,
+      "count": 428,
+      "eval_mode": "unified256",
+      "lpips_mode": "official_lpips_vgg_v0.1",
+      "worst_mse_top5": [
+        {
+          "file": "718.jpg",
+          "mse": 1934.86,
+          "psnr": 15.2643
+        },
+        {
+          "file": "2069.jpg",
+          "mse": 1585.14,
+          "psnr": 16.1301
+        },
+        {
+          "file": "2384.jpg",
+          "mse": 1071.5,
+          "psnr": 17.8309
+        },
+        {
+          "file": "433.jpg",
+          "mse": 972.16,
+          "psnr": 18.2534
+        },
+        {
+          "file": "2183.jpg",
+          "mse": 859.32,
+          "psnr": 18.7893
+        }
+      ],
+      "components_energy": {
+        "rms_base_bias": 0.11216318481993452,
+        "rms_detail": 0.0159060861219034,
+        "rms_refine": 0.057181808505659903,
+        "rms_total_delta": 0.13433605529994608,
+        "share_optical_base_pct": 60.5465755743263,
+        "share_optical_detail_pct": 8.5862312755977,
+        "share_optical_total_pct": 69.132806849924,
+        "share_refine_pct": 30.867193150076
+      }
+    },
+    "UFO": {
+      "ssim_box5": 0.8721411188443502,
+      "psnr": 28.25596586676313,
+      "mse": 122.19451384143659,
+      "mae": 7.780297046134536,
+      "ssim": 0.8707504754541896,
+      "ssim_gauss11": 0.8793921022782075,
+      "vifp": 0.5258664347778674,
+      "pcqi": 0.8406999612833589,
+      "gmsd": 0.03186193750158392,
+      "deltae00": 4.542373484262454,
+      "deltae76": 5.89337544523974,
+      "sam_deg": 3.6842844569170996,
+      "edge_f1": 0.9160732320810393,
+      "sal_corr": 0.9937934369444391,
+      "ms_ssim": 0.9701725671688716,
+      "lpips_vgg": 0.18579355217516422,
+      "uiqm": 3.2477583467632405,
+      "uicm": 7.102659245089675,
+      "uism": 7.4309011253692825,
+      "uiconm": 0.2386144529774176,
+      "uciqe": 0.39259424264245557,
+      "ccf": 28.947465519950303,
+      "entropy": 7.073849101856103,
+      "ag": 7.1442093217745395,
+      "sf": 14.797879687237048,
+      "colorfulness": 65.11929495125169,
+      "rms_contrast": 42.61672099546974,
+      "niqe": 5.516828279014839,
+      "uranker": 1.4119463801383971,
+      "count": 120,
+      "eval_mode": "unified256",
+      "lpips_mode": "official_lpips_vgg_v0.1",
+      "worst_mse_top5": [
+        {
+          "file": "set_u27.jpg",
+          "mse": 1193.65,
+          "psnr": 17.362
+        },
+        {
+          "file": "set_u25.jpg",
+          "mse": 790.81,
+          "psnr": 19.1501
+        },
+        {
+          "file": "set_u5.jpg",
+          "mse": 457.96,
+          "psnr": 21.5226
+        },
+        {
+          "file": "set_f46.jpg",
+          "mse": 306.03,
+          "psnr": 23.2731
+        },
+        {
+          "file": "set_o3.jpg",
+          "mse": 272.28,
+          "psnr": 23.7806
+        }
+      ],
+      "components_energy": {
+        "rms_base_bias": 0.06257209554314613,
+        "rms_detail": 0.011560375926395257,
+        "rms_refine": 0.03122896278897921,
+        "rms_total_delta": 0.08656120300292969,
+        "share_optical_base_pct": 59.38804457579403,
+        "share_optical_detail_pct": 10.972113285806346,
+        "share_optical_total_pct": 70.36015786160037,
+        "share_refine_pct": 29.63984213839963
+      }
+    },
+    "EUVP-s": {
+      "ssim_box5": 0.9023921805429677,
+      "psnr": 29.252427455301547,
+      "mse": 93.86491656173033,
+      "mae": 7.024402469828258,
+      "ssim": 0.9012505006610663,
+      "ssim_gauss11": 0.9083692205511699,
+      "vifp": 0.5706473043455808,
+      "pcqi": 0.8590320140113729,
+      "gmsd": 0.02280689133593712,
+      "deltae00": 3.9292887180472826,
+      "deltae76": 5.049882327262177,
+      "sam_deg": 2.9118035585592117,
+      "edge_f1": 0.9208840567823154,
+      "sal_corr": 0.9952748412123988,
+      "ms_ssim": 0.9780429070943022,
+      "lpips_vgg": 0.1692665716352528,
+      "uiqm": 3.2763008138062513,
+      "uicm": 6.24482243023604,
+      "uism": 7.503499200408183,
+      "uiconm": 0.24736763555311733,
+      "uciqe": 0.37952810534564707,
+      "ccf": 29.08389050792563,
+      "entropy": 7.162592265287897,
+      "ag": 7.754861992174323,
+      "sf": 15.543335721523157,
+      "colorfulness": 59.3287469765901,
+      "rms_contrast": 43.384814385030054,
+      "niqe": 5.318713909894467,
+      "uranker": 1.6029337965564368,
+      "count": 219,
+      "eval_mode": "unified256",
+      "lpips_mode": "official_lpips_vgg_v0.1",
+      "worst_mse_top5": [
+        {
+          "file": "im_u1604_.jpg",
+          "mse": 623.93,
+          "psnr": 20.1794
+        },
+        {
+          "file": "im_u314_.jpg",
+          "mse": 521.01,
+          "psnr": 20.9624
+        },
+        {
+          "file": "im_u1429_.jpg",
+          "mse": 487.18,
+          "psnr": 21.2539
+        },
+        {
+          "file": "im_u1930_.jpg",
+          "mse": 466.29,
+          "psnr": 21.4443
+        },
+        {
+          "file": "im_f867_.jpg",
+          "mse": 345.53,
+          "psnr": 22.7459
+        }
+      ],
+      "components_energy": {
+        "rms_base_bias": 0.06356049237185962,
+        "rms_detail": 0.011609602481398952,
+        "rms_refine": 0.03390141369000962,
+        "rms_total_delta": 0.09054931630826976,
+        "share_optical_base_pct": 58.274148052738674,
+        "share_optical_detail_pct": 10.644028524455106,
+        "share_optical_total_pct": 68.91817657719378,
+        "share_refine_pct": 31.08182342280622
+      }
+    },
+    "EUVP-d": {
+      "ssim_box5": 0.9135003311140043,
+      "psnr": 22.887568262773893,
+      "mse": 524.6599559867531,
+      "mae": 14.362693208444696,
+      "ssim": 0.9130327215978339,
+      "ssim_gauss11": 0.9158684255785642,
+      "vifp": 0.7814316922701992,
+      "pcqi": 0.9609893080786155,
+      "gmsd": 0.012820169558457543,
+      "deltae00": 10.925693390445836,
+      "deltae76": 15.48926129943095,
+      "sam_deg": 10.466856176338606,
+      "edge_f1": 0.9684566069079729,
+      "sal_corr": 0.9961552220409817,
+      "ms_ssim": 0.9388467712445302,
+      "lpips_vgg": 0.24223417429639413,
+      "uiqm": 3.337181378802658,
+      "uicm": 1.716695149837959,
+      "uism": 7.975492190159991,
+      "uiconm": 0.2611271031306421,
+      "uciqe": 0.3297747931554339,
+      "ccf": 29.449848107721746,
+      "entropy": 7.424888592399767,
+      "ag": 14.567855523050868,
+      "sf": 28.52960812148849,
+      "colorfulness": 21.912009906428366,
+      "rms_contrast": 52.6152837090212,
+      "niqe": 4.694306371180643,
+      "uranker": 2.4679447991253287,
+      "count": 555,
+      "eval_mode": "unified256",
+      "lpips_mode": "official_lpips_vgg_v0.1",
+      "worst_mse_top5": [
+        {
+          "file": "272324_00039472.jpg",
+          "mse": 4238.75,
+          "psnr": 11.8584
+        },
+        {
+          "file": "268956_00011747.jpg",
+          "mse": 4129.63,
+          "psnr": 11.9717
+        },
+        {
+          "file": "269324_00022032.jpg",
+          "mse": 4090.78,
+          "psnr": 12.0127
+        },
+        {
+          "file": "271390_00027858.jpg",
+          "mse": 3599.55,
+          "psnr": 12.5683
+        },
+        {
+          "file": "273175_00034709.jpg",
+          "mse": 3353.03,
+          "psnr": 12.8764
+        }
+      ],
+      "components_energy": {
+        "rms_base_bias": 0.11991507287497993,
+        "rms_detail": 0.012803204558991097,
+        "rms_refine": 0.03320341449868572,
+        "rms_total_delta": 0.14636500569077227,
+        "share_optical_base_pct": 72.27208900669257,
+        "share_optical_detail_pct": 7.716413935911153,
+        "share_optical_total_pct": 79.98850294260373,
+        "share_refine_pct": 20.011497057396276
+      }
+    }
+  },
+  "non_reference": {
+    "CH60": {
+      "uiqm": 3.4865976007873773,
+      "uicm": 4.8533308501225,
+      "uism": 7.893367136212501,
+      "uiconm": 0.2849613614215231,
+      "uciqe": 0.3670342758810331,
+      "ccf": 21.98305961391025,
+      "entropy": 7.318363321393806,
+      "ag": 6.404538188033485,
+      "sf": 14.946948467589074,
+      "colorfulness": 43.50113197302132,
+      "rms_contrast": 50.26047459316953,
+      "niqe": 6.035365187398102,
+      "uranker": 1.580940830645462,
+      "sift_kp": 480.78333333333336,
+      "sift_kp_512": 361.05,
+      "orb_kp": 922.3333333333334,
+      "akaze_kp": 136.66666666666666,
+      "sift_match": 289.5,
+      "sift_inlier": 287.1666666666667,
+      "canny_pct": 12.238972981770834,
+      "sal_contrast": 0.37062928477923074,
+      "raw_sift_kp": 207.31666666666666,
+      "raw_sift_kp_512": 191.08333333333334,
+      "count": 60
+    },
+    "U45": {
+      "uiqm": 3.4493107164543977,
+      "uicm": 5.902557515205159,
+      "uism": 7.838072103377024,
+      "uiconm": 0.27082367980263944,
+      "uciqe": 0.39433361832920055,
+      "ccf": 29.273749855944207,
+      "entropy": 7.582032301141113,
+      "ag": 9.89888331471474,
+      "sf": 20.15263869815562,
+      "colorfulness": 53.82715856808061,
+      "rms_contrast": 55.51481500300495,
+      "niqe": 4.160109765507765,
+      "uranker": 1.9824905821018748,
+      "sift_kp": 683.0444444444445,
+      "sift_kp_512": 438.4888888888889,
+      "orb_kp": 1233.5333333333333,
+      "akaze_kp": 214.13333333333333,
+      "sift_match": 401.24444444444447,
+      "sift_inlier": 399.2888888888889,
+      "canny_pct": 16.82373046875,
+      "sal_contrast": 0.35383781294027966,
+      "raw_sift_kp": 330.64444444444445,
+      "raw_sift_kp_512": 293.02222222222224,
+      "count": 45
+    }
+  },
+  "duo_detection": null,
+  "duo_detection_raw": null,
+  "squid_stereo_matching": null,
+  "scorecard": {
+    "evaluated_metrics": 33,
+    "rank1_count": 8,
+    "rank1_pct": 24.242424242424242,
+    "top3_count": 22,
+    "top3_pct": 66.66666666666667,
+    "rows": [
+      {
+        "metric": "UIEB_SSIM",
+        "ours": 0.919344660022357,
+        "best_peer": 0.9245,
+        "rank": 2,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "UIEB_PSNR",
+        "ours": 24.63247628479864,
+        "best_peer": 24.3785,
+        "rank": 1,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "UIEB_MSE",
+        "ours": 429.69499067077305,
+        "best_peer": 366.432793,
+        "rank": 2,
+        "total": 11,
+        "higher_is_better": false
+      },
+      {
+        "metric": "LSUI_SSIM",
+        "ours": 0.927277940447776,
+        "best_peer": 0.9405,
+        "rank": 4,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "LSUI_PSNR",
+        "ours": 30.780755586151223,
+        "best_peer": 31.4088,
+        "rank": 2,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "LSUI_MSE",
+        "ours": 114.79210673713551,
+        "best_peer": 98.340062,
+        "rank": 4,
+        "total": 11,
+        "higher_is_better": false
+      },
+      {
+        "metric": "UFO_SSIM",
+        "ours": 0.8707504754541896,
+        "best_peer": 0.8794,
+        "rank": 2,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "UFO_PSNR",
+        "ours": 28.25596586676313,
+        "best_peer": 28.6144,
+        "rank": 3,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "UFO_MSE",
+        "ours": 122.19451384143659,
+        "best_peer": 112.8465,
+        "rank": 3,
+        "total": 11,
+        "higher_is_better": false
+      },
+      {
+        "metric": "EUVP-s_SSIM",
+        "ours": 0.9012505006610663,
+        "best_peer": 0.9157,
+        "rank": 2,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "EUVP-s_PSNR",
+        "ours": 29.252427455301547,
+        "best_peer": 30.0251,
+        "rank": 2,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "EUVP-s_MSE",
+        "ours": 93.86491656173033,
+        "best_peer": 79.72065,
+        "rank": 2,
+        "total": 10,
+        "higher_is_better": false
+      },
+      {
+        "metric": "EUVP-s_UIQM",
+        "ours": 3.2763008138062513,
+        "best_peer": 3.702539,
+        "rank": 4,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "EUVP-s_UCIQE",
+        "ours": 0.37952810534564707,
+        "best_peer": 0.469637,
+        "rank": 5,
+        "total": 9,
+        "higher_is_better": true
+      },
+      {
+        "metric": "EUVP-d_SSIM",
+        "ours": 0.9130327215978339,
+        "best_peer": 0.9168,
+        "rank": 3,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "EUVP-d_PSNR",
+        "ours": 22.887568262773893,
+        "best_peer": 22.8616,
+        "rank": 1,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "EUVP-d_MSE",
+        "ours": 524.6599559867531,
+        "best_peer": 497.96145,
+        "rank": 2,
+        "total": 9,
+        "higher_is_better": false
+      },
+      {
+        "metric": "EUVP-d_UIQM",
+        "ours": 3.337181378802658,
+        "best_peer": 3.613147,
+        "rank": 4,
+        "total": 10,
+        "higher_is_better": true
+      },
+      {
+        "metric": "EUVP-d_UCIQE",
+        "ours": 0.3297747931554339,
+        "best_peer": 0.4017,
+        "rank": 5,
+        "total": 9,
+        "higher_is_better": true
+      },
+      {
+        "metric": "C60_UCIQE",
+        "ours": 0.3670342758810331,
+        "best_peer": 0.501892,
+        "rank": 7,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "C60_NIQE",
+        "ours": 6.035365187398102,
+        "best_peer": 5.0298,
+        "rank": 5,
+        "total": 11,
+        "higher_is_better": false
+      },
+      {
+        "metric": "C60_Uranker",
+        "ours": 1.580940830645462,
+        "best_peer": 1.6102,
+        "rank": 2,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "C60_Entropy",
+        "ours": 7.318363321393806,
+        "best_peer": 7.39,
+        "rank": 3,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "C60_UIQM",
+        "ours": 3.4865976007873773,
+        "best_peer": 4.1013,
+        "rank": 5,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "U45_UCIQE",
+        "ours": 0.39433361832920055,
+        "best_peer": 0.390272,
+        "rank": 1,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "U45_NIQE",
+        "ours": 4.160109765507765,
+        "best_peer": 4.144,
+        "rank": 2,
+        "total": 11,
+        "higher_is_better": false
+      },
+      {
+        "metric": "U45_Uranker",
+        "ours": 1.9824905821018748,
+        "best_peer": 1.9722,
+        "rank": 1,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "U45_Entropy",
+        "ours": 7.582032301141113,
+        "best_peer": 7.5508,
+        "rank": 1,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "U45_UIQM",
+        "ours": 3.4493107164543977,
+        "best_peer": 3.599741,
+        "rank": 5,
+        "total": 11,
+        "higher_is_better": true
+      },
+      {
+        "metric": "Params_M",
+        "ours": 0.379121,
+        "best_peer": 0.452,
+        "rank": 1,
+        "total": 11,
+        "higher_is_better": false
+      },
+      {
+        "metric": "FLOPs_G",
+        "ours": 1.027357384,
+        "best_peer": 6.251,
+        "rank": 1,
+        "total": 11,
+        "higher_is_better": false
+      },
+      {
+        "metric": "Runtime_s",
+        "ours": 0.007515647983551025,
+        "best_peer": 0.0176,
+        "rank": 1,
+        "total": 11,
+        "higher_is_better": false
+      },
+      {
+        "metric": "Keypoints",
+        "ours": 361.05,
+        "best_peer": 380.8,
+        "rank": 6,
+        "total": 11,
+        "higher_is_better": true
+      }
+    ]
+  }
+}
