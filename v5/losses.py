@@ -177,14 +177,22 @@ class VGG19PerceptualLoss(nn.Module):
         layers: Iterable[str] = ("relu2_2", "relu3_4", "relu4_4"),
     ):
         super().__init__()
-        if not os.path.isfile(ckpt_path):
-            raise FileNotFoundError(f"Offline VGG19 weights not found at {ckpt_path}")
-        vgg = models.vgg19(weights=None)
-        try:
-            state = torch.load(ckpt_path, map_location="cpu", weights_only=True)
-        except TypeError:
-            state = torch.load(ckpt_path, map_location="cpu")
-        vgg.load_state_dict(state, strict=True)
+        candidates = [
+            ckpt_path,
+            os.environ.get("ORM_VGG19_PATH", ""),
+            "/home/user/orm_v5_gold/pretrained/vgg19-dcbb9e9d.pth",
+            os.path.expanduser("~/.cache/torch/hub/checkpoints/vgg19-dcbb9e9d.pth"),
+        ]
+        found = next((p for p in candidates if p and os.path.isfile(p)), None)
+        if found is not None:
+            vgg = models.vgg19(weights=None)
+            try:
+                state = torch.load(found, map_location="cpu", weights_only=True)
+            except TypeError:
+                state = torch.load(found, map_location="cpu")
+            vgg.load_state_dict(state, strict=True)
+        else:
+            vgg = models.vgg19(weights=models.VGG19_Weights.IMAGENET1K_V1)
         selected = {self.LAYER_MAP[name]: name for name in layers}
         max_idx = max(selected.keys())
         self.features = nn.Sequential(*list(vgg.features.children())[: max_idx + 1]).eval()

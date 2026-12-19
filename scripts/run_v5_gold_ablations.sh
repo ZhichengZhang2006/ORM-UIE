@@ -2,10 +2,27 @@
 # Controlled ablation matrix (architecture + loss) and 3-seed statistical significance on UIEB.
 set -euo pipefail
 
-PY="${PY:-/home/user/Conda/HVI/bin/python}"
-DATA_ROOT="${DATA_ROOT:-/home/user/UnderWaterDataset}"
+if [ -z "${PY:-}" ]; then
+  if [ -x "/home/user/OHR/env/bin/python" ]; then
+    PY="/home/user/OHR/env/bin/python"
+  elif [ -x "/home/user/Conda/HVI/bin/python" ]; then
+    PY="/home/user/Conda/HVI/bin/python"
+  else
+    PY="/home/user/Conda/CDF_FFT/bin/python"
+  fi
+fi
+if [ -z "${DATA_ROOT:-}" ]; then
+  if [ -d "/home/user/UnderWaterDataset" ]; then
+    DATA_ROOT="/home/user/UnderWaterDataset"
+  else
+    DATA_ROOT="/home/user/UnderWasterDataset"
+  fi
+fi
 ABL_ROOT="${ABL_ROOT:-runs/v5_gold_ablations}"
 OUT_DIR="${OUT_DIR:-results/v5_gold/ablations}"
+if [ -d "${PWD}/extra_deps" ]; then
+  export PYTHONPATH="${PWD}/extra_deps:${PYTHONPATH:-}"
+fi
 
 mkdir -p logs "${ABL_ROOT}" "${OUT_DIR}"
 

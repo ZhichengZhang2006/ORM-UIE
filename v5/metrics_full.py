@@ -39,7 +39,19 @@ import torch.nn.functional as F
 from torchvision.models import vgg16
 
 
-MAMBACUE_ROOT = Path("/home/user/MambaCue")
+def _resolve_mambacue_root() -> Path:
+    candidates = [
+        os.environ.get("MAMBACUE_ROOT", ""),
+        "/home/user/MambaCue",
+        "/home/user/DualDiffusion/metric_deps",
+    ]
+    for c in candidates:
+        if c and Path(c).exists():
+            return Path(c)
+    return Path("/home/user/MambaCue")
+
+
+MAMBACUE_ROOT = _resolve_mambacue_root()
 DETE_UIE_DEPS = Path("/home/user/Dete-UIE/deps")
 DEFAULT_DUO_DETECTOR = Path("/home/user/Dete-UIE/runs/full/weights/best.pt")
 DEFAULT_VGG16_PATH = Path("/home/user/pre_trained_VGG/vgg16-397923af.pth")

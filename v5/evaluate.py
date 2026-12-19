@@ -573,40 +573,46 @@ def main() -> None:
             )
 
     if args.eval_duo and nr_ckpt.exists():
-        model, _ = load_v5_checkpoint(nr_ckpt, variant=args.variant, use_raw=args.use_raw)
-        model = model.to(device)
-        duo_results = evaluate_duo_detection(
-            enhancer=model,
-            data_root=data_root,
-            device=device,
-            detector_path=args.duo_detector,
-            enhance_long_side=args.duo_imgsz,
-            yolo_imgsz=args.duo_imgsz,
-            tta=args.tta,
-        )
-        print(
-            f"[DUO] mAP50={duo_results['duo_map50']:.4f} mAP50:95={duo_results['duo_map50_95']:.4f} "
-            f"mAP75={duo_results['duo_map75']:.4f} P={duo_results['duo_precision_025']:.4f} "
-            f"R={duo_results['duo_recall_025']:.4f} F1={duo_results['duo_f1_025']:.4f}",
-            flush=True,
-        )
+        if not Path(args.duo_detector).exists():
+            print(f"[WARN] Skipping DUO eval: detector not found at {args.duo_detector}", flush=True)
+        else:
+            model, _ = load_v5_checkpoint(nr_ckpt, variant=args.variant, use_raw=args.use_raw)
+            model = model.to(device)
+            duo_results = evaluate_duo_detection(
+                enhancer=model,
+                data_root=data_root,
+                device=device,
+                detector_path=args.duo_detector,
+                enhance_long_side=args.duo_imgsz,
+                yolo_imgsz=args.duo_imgsz,
+                tta=args.tta,
+            )
+            print(
+                f"[DUO] mAP50={duo_results['duo_map50']:.4f} mAP50:95={duo_results['duo_map50_95']:.4f} "
+                f"mAP75={duo_results['duo_map75']:.4f} P={duo_results['duo_precision_025']:.4f} "
+                f"R={duo_results['duo_recall_025']:.4f} F1={duo_results['duo_f1_025']:.4f}",
+                flush=True,
+            )
 
     if args.eval_duo_raw:
-        duo_raw_results = evaluate_duo_detection(
-            enhancer=None,
-            data_root=data_root,
-            device=device,
-            detector_path=args.duo_detector,
-            enhance_long_side=args.duo_imgsz,
-            yolo_imgsz=args.duo_imgsz,
-            tta=False,
-        )
-        print(
-            f"[DUO Raw] mAP50={duo_raw_results['duo_map50']:.4f} mAP50:95={duo_raw_results['duo_map50_95']:.4f} "
-            f"mAP75={duo_raw_results['duo_map75']:.4f} P={duo_raw_results['duo_precision_025']:.4f} "
-            f"R={duo_raw_results['duo_recall_025']:.4f} F1={duo_raw_results['duo_f1_025']:.4f}",
-            flush=True,
-        )
+        if not Path(args.duo_detector).exists():
+            print(f"[WARN] Skipping DUO Raw eval: detector not found at {args.duo_detector}", flush=True)
+        else:
+            duo_raw_results = evaluate_duo_detection(
+                enhancer=None,
+                data_root=data_root,
+                device=device,
+                detector_path=args.duo_detector,
+                enhance_long_side=args.duo_imgsz,
+                yolo_imgsz=args.duo_imgsz,
+                tta=False,
+            )
+            print(
+                f"[DUO Raw] mAP50={duo_raw_results['duo_map50']:.4f} mAP50:95={duo_raw_results['duo_map50_95']:.4f} "
+                f"mAP75={duo_raw_results['duo_map75']:.4f} P={duo_raw_results['duo_precision_025']:.4f} "
+                f"R={duo_raw_results['duo_recall_025']:.4f} F1={duo_raw_results['duo_f1_025']:.4f}",
+                flush=True,
+            )
 
     if args.squid_stereo_dir is not None and nr_ckpt.exists():
         model, _ = load_v5_checkpoint(nr_ckpt, variant=args.variant, use_raw=args.use_raw)

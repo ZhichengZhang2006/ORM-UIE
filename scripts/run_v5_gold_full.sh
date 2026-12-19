@@ -4,10 +4,27 @@
 # clean 5-family loss (w_charb=1.0, w_mse=0.5, w_logmse=0, w_ssim_box5=0, w_ssim_gauss11=0.35).
 set -euo pipefail
 
-PY="${PY:-/home/user/Conda/HVI/bin/python}"
-DATA_ROOT="${DATA_ROOT:-/home/user/UnderWaterDataset}"
+if [ -z "${PY:-}" ]; then
+  if [ -x "/home/user/OHR/env/bin/python" ]; then
+    PY="/home/user/OHR/env/bin/python"
+  elif [ -x "/home/user/Conda/HVI/bin/python" ]; then
+    PY="/home/user/Conda/HVI/bin/python"
+  else
+    PY="/home/user/Conda/CDF_FFT/bin/python"
+  fi
+fi
+if [ -z "${DATA_ROOT:-}" ]; then
+  if [ -d "/home/user/UnderWaterDataset" ]; then
+    DATA_ROOT="/home/user/UnderWaterDataset"
+  else
+    DATA_ROOT="/home/user/UnderWasterDataset"
+  fi
+fi
 RUN_ROOT="${RUN_ROOT:-runs/v5_gold}"
 OUT_DIR="${OUT_DIR:-results/v5_gold}"
+if [ -d "${PWD}/extra_deps" ]; then
+  export PYTHONPATH="${PWD}/extra_deps:${PYTHONPATH:-}"
+fi
 
 mkdir -p logs "${RUN_ROOT}" "${OUT_DIR}"
 
@@ -52,19 +69,23 @@ echo "=== [7/8] Decoupling Eval: Native 320x240 on UFO & EUVP-s $(date -Is) ==="
   --skip-nr --eval-mode native \
   --out "${OUT_DIR}/final_v5_gold_native_ufo_euvps.json"
 
-echo "=== [8/8] SQUID-57 + Real Stereo Matching + CH60/U45 short_side=256 $(date -Is) ==="
-STEREO_ARG=""
-if [ -d "/home/user/orm_v5_20261210/squid_stereo_57" ]; then
-  STEREO_ARG="--squid-stereo-dir /home/user/orm_v5_20261210/squid_stereo_57"
+echo "=== [8/8] SQUID-57 (if present) + CH60/U45 short_side=256 $(date -Is) ==="
+if [ -d "/home/user/orm_v5_20261210/squid_rgb_57/SQUID" ]; then
+  STEREO_ARG=""
+  if [ -d "/home/user/orm_v5_20261210/squid_stereo_57" ]; then
+    STEREO_ARG="--squid-stereo-dir /home/user/orm_v5_20261210/squid_stereo_57"
+  fi
+  "$PY" -u -m v5.evaluate \
+    --data-root /home/user/orm_v5_20261210/squid_rgb_57 \
+    --ckpt "${RUN_ROOT}/UIEB/best_ema.pt" \
+    --datasets \
+    --nr-datasets SQUID \
+    --nr-size 256 --nr-resize-mode square \
+    $STEREO_ARG \
+    --out "${OUT_DIR}/final_v5_gold_squid57.json"
+else
+  echo "[Info] SQUID directory not present on this host; skipping SQUID-57."
 fi
-"$PY" -u -m v5.evaluate \
-  --data-root /home/user/orm_v5_20261210/squid_rgb_57 \
-  --ckpt "${RUN_ROOT}/UIEB/best_ema.pt" \
-  --datasets \
-  --nr-datasets SQUID \
-  --nr-size 256 --nr-resize-mode square \
-  $STEREO_ARG \
-  --out "${OUT_DIR}/final_v5_gold_squid57.json"
 
 "$PY" -u -m v5.evaluate \
   --data-root "$DATA_ROOT" \
